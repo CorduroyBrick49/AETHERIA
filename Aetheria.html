@@ -2019,42 +2019,6 @@ function startAmbientParticles(aura){
     setTimeout(()=>p.remove(), 3000);
   }, 200);
 }
-
-function showMoneyEarned(amount, isFirst){
-  const prefix = isFirst ? '✨ FIRST! ' : '+';
-  const text = `${prefix}$${amount.toLocaleString()}`;
-  
-  // Check if mini-roller is visible (we're on another tab during auto-roll)
-  const miniRoller = $('#miniRoller');
-  if(miniRoller.classList.contains('visible')){
-    // Show money inside the mini-roller
-    const popup = $('#miniMoneyPopup');
-    popup.textContent = text;
-    popup.classList.remove('show');
-    void popup.offsetWidth; // Force reflow to restart animation
-    popup.classList.add('show');
-    setTimeout(()=>popup.classList.remove('show'), 1500);
-  } else {
-    // Show money in the middle of the screen (main roll screen behavior)
-    const display = document.createElement('div');
-    display.style.cssText = `
-      position:fixed;
-      top:50%;left:50%;
-      transform:translate(-50%,-50%);
-      font-size:48px;font-weight:800;
-      color:#fbbf24;
-      text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
-      pointer-events:none;
-      z-index:150;
-      animation:moneyFloat 1.5s ease-out forwards;
-    `;
-    display.textContent = text;
-    document.body.appendChild(display);
-    setTimeout(()=>display.remove(), 1500);
-  }
-  
-  updateHeader();
-}
 function showAnnouncement(aura){
   const ann = $('#announcement');
   const order = RARITIES[aura.rarity].order;
@@ -2696,7 +2660,6 @@ $('#shopGrid').addEventListener('click', (e)=>{
     state.upgrades[itemId] = true;
     saveState();
     renderShop();
-    updateRollButtons();
     updateHeader();
     updateRollButtons();
     playEquipSound();
@@ -2886,6 +2849,7 @@ function init(){
   showMiniRoller(false); // hidden on roll screen initially
   setupSettings();
   updateHeader();
+  updateRollButtons();
 
   // Set initial aura display
   const initAura = AURAS[0];
@@ -2906,33 +2870,33 @@ init();
 window.getAura = (name) => {
   const aura = AURAS.find(a => a.name.toLowerCase() === name.toLowerCase());
   if(!aura){
-    console.log('❌ Aura not found! Try a name like: "Genesis", "Black Hole", "Cosmos"');
+    console.log('Aura not found! Try a name like: "Genesis", "Black Hole", "Cosmos"');
     console.log('Available auras:', AURAS.map(a => a.name).join(', '));
     return;
   }
   forcedNextAura = aura;
   doRoll();
-  console.log(`✨ Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
+  console.log(`Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
 };
 
 // Force a random aura of a specific rarity
 window.getRarity = (rarity) => {
   const auras = AURAS.filter(a => a.rarity === rarity);
   if(auras.length === 0){
-    console.log('❌ Rarity not found! Try: common, uncommon, rare, epic, legendary, mythical, divine, celestial, transcendent');
+    console.log('Rarity not found! Try: common, uncommon, rare, epic, legendary, mythical, divine, celestial, transcendent');
     return;
   }
   const aura = auras[Math.floor(Math.random() * auras.length)];
   forcedNextAura = aura;
   doRoll();
-  console.log(`✨ Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
+  console.log(`Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
 };
 
 // Test cutscene for a rarity
 window.testCutscene = (rarity) => {
   const aura = AURAS.find(a => a.rarity === rarity);
   if(aura) playCutscene(aura);
-  else console.log('❌ Rarity not found. Try: mythical, divine, celestial, or transcendent');
+  else console.log(' Rarity not found. Try: mythical, divine, celestial, or transcendent');
 };
 
 // Roll once
@@ -2944,13 +2908,13 @@ window.testAutoRoll = (count = 10) => {
   const interval = setInterval(() => {
     if(rolled >= count){
       clearInterval(interval);
-      console.log(`✅ Completed ${count} rolls`);
+      console.log(`Completed ${count} rolls`);
       return;
     }
     doRoll();
     rolled++;
   }, 100);
-  console.log(`🎲 Starting ${count} rolls...`);
+  console.log(`Starting ${count} rolls...`);
 };
 
 })();
