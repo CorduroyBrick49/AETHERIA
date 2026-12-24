@@ -1608,7 +1608,16 @@ function getTotalWeight(){
   return AURAS.reduce((s,a) => s + getAuraWeight(a), 0);
 }
 
+let forcedNextAura = null;
+
 function rollAura(){
+  // If a specific aura was forced via console, return it
+  if(forcedNextAura){
+    const aura = forcedNextAura;
+    forcedNextAura = null;
+    return aura;
+  }
+  
   const totalWeight = getTotalWeight();
   let r = Math.random() * totalWeight;
   for(const a of AURAS){
@@ -2874,26 +2883,58 @@ function init(){
 }
 
 init();
-  // Expose for console testing
-  window.testCutscene = (rarity) => {
-    const aura = AURAS.find(a => a.rarity === rarity);
-    if(aura) playCutscene(aura);
-    else console.log('Rarity not found. Try: mythical, divine, celestial, or transcendent');
-  };
-    window.getAura = (name) => {
-    const aura = AURAS.find(a => a.name.toLowerCase() === name.toLowerCase());
-    if(!aura){
-      console.log('Aura not found! Try a name like: "Genesis", "Eternity", "Black Hole"');
+
+// Force a specific aura by name
+window.getAura = (name) => {
+  const aura = AURAS.find(a => a.name.toLowerCase() === name.toLowerCase());
+  if(!aura){
+    console.log('❌ Aura not found! Try a name like: "Genesis", "Black Hole", "Cosmos"');
+    console.log('Available auras:', AURAS.map(a => a.name).join(', '));
+    return;
+  }
+  forcedNextAura = aura;
+  doRoll();
+  console.log(`✨ Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
+};
+
+// Force a random aura of a specific rarity
+window.getRarity = (rarity) => {
+  const auras = AURAS.filter(a => a.rarity === rarity);
+  if(auras.length === 0){
+    console.log('❌ Rarity not found! Try: common, uncommon, rare, epic, legendary, mythical, divine, celestial, transcendent');
+    return;
+  }
+  const aura = auras[Math.floor(Math.random() * auras.length)];
+  forcedNextAura = aura;
+  doRoll();
+  console.log(`✨ Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
+};
+
+// Test cutscene for a rarity
+window.testCutscene = (rarity) => {
+  const aura = AURAS.find(a => a.rarity === rarity);
+  if(aura) playCutscene(aura);
+  else console.log('❌ Rarity not found. Try: mythical, divine, celestial, or transcendent');
+};
+
+// Roll once
+window.testRoll = () => doRoll();
+
+// Auto-roll multiple times
+window.testAutoRoll = (count = 10) => {
+  let rolled = 0;
+  const interval = setInterval(() => {
+    if(rolled >= count){
+      clearInterval(interval);
+      console.log(`✅ Completed ${count} rolls`);
       return;
     }
-    // Force the next roll to be this aura
-    const originalRollAura = window.rollAura;
-    window.rollAura = () => {
-      window.rollAura = originalRollAura;
-      return aura;
-    };
     doRoll();
-  };
+    rolled++;
+  }, 100);
+  console.log(`🎲 Starting ${count} rolls...`);
+};
+
 })();
 </script>
 </body>
