@@ -1452,7 +1452,7 @@ const AURAS = [
   { id:91, name:'Multiverse',   rarity:'legendary', odds:25000,  sym:'❋',  c:['#c4b5fd','#f472b6','#22d3ee'], img:'', desc:'Every choice, every world.' },
 
   // MYTHICAL (5) — 1/50000 to 1/250000
-  { id:92, name:'Genesis',      rarity:'mythical', odds:50000,   sym:'✦',  c:['#fef3c7','#fbbf24','#7c3aed'], img:'', desc:'The first breath of creation.' },
+  { id:92, name:'Genesis',      rarity:'mythical', odds:50000,   sym:'✦',  c:['#fef3c7','#fbbf24','#7c3aed'], img:'https://png.pngtree.com/png-vector/20260613/ourmid/pngtree-high-voltage-electrical-spark-cyber-core-blast-effec-png-image_19481114.webp', desc:'The first breath of creation.' },
   { id:93, name:'Eternity',     rarity:'mythical', odds:100000,  sym:'∞',  c:['#e0e7ff','#a78bfa','#1e1b4b'], img:'', desc:'Time folded into a loop.' },
   { id:94, name:'Infinity',     rarity:'mythical', odds:150000,  sym:'♾',  c:['#cffafe','#06b6d4','#4c1d95'], img:'', desc:'Beyond every boundary.' },
   { id:95, name:'Omniverse',    rarity:'mythical', odds:200000,  sym:'❂',  c:['#fbcfe8','#a78bfa','#22d3ee'], img:'', desc:'All that is, was, and could be.' },
@@ -2879,6 +2879,20 @@ init();
     const aura = AURAS.find(a => a.rarity === rarity);
     if(aura) playCutscene(aura);
     else console.log('Rarity not found. Try: mythical, divine, celestial, or transcendent');
+  };
+    window.getAura = (name) => {
+    const aura = AURAS.find(a => a.name.toLowerCase() === name.toLowerCase());
+    if(!aura){
+      console.log('Aura not found! Try a name like: "Genesis", "Eternity", "Black Hole"');
+      return;
+    }
+    // Force the next roll to be this aura
+    const originalRollAura = window.rollAura;
+    window.rollAura = () => {
+      window.rollAura = originalRollAura;
+      return aura;
+    };
+    doRoll();
   };
 })();
 </script>
