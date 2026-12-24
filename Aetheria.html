@@ -1930,11 +1930,15 @@ function showMoneyEarned(amount, isFirst){
   updateHeader();
 }
   // Update info
-  $('#auraName').textContent = aura.name;
-  $('#auraName').style.background = `linear-gradient(180deg, ${aura.c[0]}, ${aura.c[1]})`;
-  $('#auraName').style.webkitBackgroundClip = 'text';
-  $('#auraName').style.backgroundClip = 'text';
-  $('#auraName').style.color = 'transparent';
+  const nameEl = $('#auraName');
+  nameEl.textContent = aura.name;
+  nameEl.style.background = `linear-gradient(180deg, ${aura.c[0]}, ${aura.c[1]})`;
+  nameEl.style.webkitBackgroundClip = 'text';
+  nameEl.style.backgroundClip = 'text';
+  nameEl.style.color = 'transparent';
+  nameEl.style.display = 'block'; // Ensure it's visible
+  nameEl.style.opacity = '1'; // Reset any fade effects
+  nameEl.style.visibility = 'visible';
 
   $('#auraRarity').textContent = RARITIES[aura.rarity].label;
   $('#auraRarity').style.color = RARITIES[aura.rarity].color;
