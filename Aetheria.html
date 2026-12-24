@@ -303,7 +303,24 @@
   @keyframes rollFlicker{
     0%{opacity:1}50%{opacity:.3}
   }
-
+@keyframes moneyFloat{
+  0%{
+    opacity:0;
+    transform:translate(-50%,-50%) scale(.5);
+  }
+  20%{
+    opacity:1;
+    transform:translate(-50%,-50%) scale(1.2);
+  }
+  80%{
+    opacity:1;
+    transform:translate(-50%,-80%) scale(1);
+  }
+  100%{
+    opacity:0;
+    transform:translate(-50%,-120%) scale(.8);
+  }
+}
   /* Reveal effects by rarity */
   .reveal-common .aura-orb{animation:revealPop .6s cubic-bezier(.2,.9,.3,1.4);}
   .reveal-uncommon .aura-orb{animation:revealPop .7s cubic-bezier(.2,.9,.3,1.4);}
@@ -769,7 +786,31 @@
     transition:all .2s;
   }
   .daily-btn:hover{filter:brightness(1.1);transform:scale(1.05);}
-
+  .shop-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:16px;
+  }
+  .shop-card{
+    padding:24px;border-radius:14px;
+    background:linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border:1px solid var(--line);
+    text-align:center;
+    transition:all .2s;
+  }
+  .shop-card:hover{border-color:var(--line-strong);transform:translateY(-2px);}
+  .shop-card.owned{border-color:var(--success);background:rgba(52,211,153,.05);}
+  .shop-card .icon{font-size:40px;margin-bottom:8px;}
+  .shop-card .name{font-size:16px;font-weight:700;margin-bottom:4px;}
+  .shop-card .desc{font-size:12px;color:var(--text-dim);margin-bottom:16px;line-height:1.4;}
+  .shop-card .buy-btn{
+    width:100%;padding:10px;border-radius:8px;
+    font-weight:600;font-size:13px;transition:all .2s;
+  }
+  .shop-card .buy-btn.available{background:var(--accent);color:#000;}
+  .shop-card .buy-btn.available:hover{filter:brightness(1.1);}
+  .shop-card .buy-btn.owned{background:rgba(52,211,153,.2);color:var(--success);border:1px solid var(--success);cursor:default;}
+  .shop-card .buy-btn.locked{background:rgba(255,255,255,.05);color:var(--text-faint);cursor:not-allowed;}
   /* Toast */
   .toast{
     position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
@@ -801,7 +842,83 @@
     .inv-grid{grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));}
     .search-box{width:140px;}
   }
-
+  /* Mini Roller */
+  .mini-roller{
+    position:fixed;
+    top:80px;left:16px;
+    width:200px;
+    padding:12px;
+    background:linear-gradient(135deg, rgba(20,24,36,.95), rgba(13,16,24,.95));
+    border:1px solid var(--line-strong);
+    border-radius:14px;
+    backdrop-filter:blur(12px);
+    box-shadow:var(--shadow);
+    z-index:50;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    transition:all .3s;
+  }
+  .mini-roller.visible{display:flex;}
+  .mini-roller.collapsed{
+    width:56px;
+    padding:8px;
+  }
+  .mini-roller.collapsed .mini-content{display:none;}
+  .mini-roller.collapsed .mini-header{justify-content:center;}
+  
+  .mini-header{
+    width:100%;display:flex;justify-content:space-between;align-items:center;
+    font-size:10px;font-weight:700;letter-spacing:1.5px;
+    color:var(--text-dim);text-transform:uppercase;
+  }
+  .mini-collapse{
+    width:20px;height:20px;border-radius:50%;
+    background:rgba(255,255,255,.05);
+    color:var(--text-dim);font-size:10px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:all .2s;
+  }
+  .mini-collapse:hover{background:rgba(255,255,255,.1);color:var(--text);}
+  
+  .mini-content{
+    width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;
+  }
+  .mini-orb-wrap{
+    width:80px;height:80px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    transition:all .3s;
+  }
+  .mini-orb-wrap .symbol{font-size:40px;filter:drop-shadow(0 0 10px currentColor);}
+  .mini-orb-wrap img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 0 10px currentColor);}
+  .mini-orb-wrap.rolling{animation:rollSpin .4s linear infinite;}
+  
+  .mini-name{
+    font-size:12px;font-weight:700;text-align:center;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .mini-rarity{
+    font-size:8px;letter-spacing:1.5px;font-weight:700;
+    padding:2px 8px;border-radius:10px;
+    border:1px solid currentColor;text-transform:uppercase;
+  }
+  .mini-roll-btn{
+    width:100%;padding:8px;border-radius:8px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:#000;font-weight:700;font-size:11px;letter-spacing:1px;
+    transition:all .15s;
+  }
+  .mini-roll-btn:hover{filter:brightness(1.1);}
+  .mini-roll-btn:active{transform:scale(.97);}
+  .mini-roll-btn:disabled{opacity:.5;cursor:not-allowed;}
+  
+  .mini-money{
+    font-size:10px;color:var(--gold);font-weight:700;
+    font-family:'Courier New',monospace;
+  }
   /* Scrollbar */
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-track{background:transparent;}
@@ -820,12 +937,15 @@
     <nav class="nav">
       <button class="nav-btn active" data-screen="roll">ROLL</button>
       <button class="nav-btn" data-screen="inventory">INVENTORY</button>
+      <button class="nav-btn" data-screen="shop">SHOP</button>
       <button class="nav-btn" data-screen="stats">STATS</button>
       <button class="nav-btn" data-screen="settings">SETTINGS</button>
+      
     </nav>
     <div class="stats-mini">
-      <div class="stat-pill">🎲 <span class="val" id="hdrRolls">0</span></div>
-      <div class="stat-pill">✨ <span class="val" id="hdrFound">0</span>/100</div>
+      <div class="stat-pill">Rolls <span class="val" id="hdrRolls">0</span></div>
+      <div class="stat-pill">Auras <span class="val" id="hdrFound">0</span>/100</div>
+        <div class="stat-pill">Money <span class="val" id="hdrMoney">$0</span></div>
     </div>
   </header>
 
@@ -872,7 +992,14 @@
       </div>
       <div class="inv-grid" id="invGrid"></div>
     </section>
-
+    <!-- SHOP SCREEN -->
+    <section class="screen" id="screen-shop">
+      <div class="inv-header">
+        <div class="inv-title">Upgrade Shop</div>
+        <div class="stat-pill"> Money <span class="val" id="shopMoney">$0</span></div>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </section>
     <!-- STATS SCREEN -->
     <section class="screen" id="screen-stats">
       <div class="stats-grid">
@@ -996,7 +1123,21 @@
     </section>
   </main>
 </div>
-
+<!-- Mini Roller (visible on non-roll screens) -->
+<div class="mini-roller" id="miniRoller">
+  <div class="mini-header">
+    <span>Quick Roll</span>
+    <div class="mini-collapse" id="miniCollapse">−</div>
+  </div>
+  <div class="mini-content">
+    <div class="mini-orb-wrap" id="miniOrb">
+      <span class="symbol">✦</span>
+    </div>
+    <div class="mini-name" id="miniName">Awaiting Roll</div>
+    <div class="mini-rarity" id="miniRarity" style="color:var(--text-dim)">—</div>
+    <div class="mini-money" id="miniMoney">$0</div>
+  </div>
+</div>
 <div class="flash" id="flash"></div>
 <div class="announcement" id="announcement">
   <div class="label" id="annLabel">RARE DISCOVERY</div>
@@ -1180,7 +1321,34 @@ const AURAS = [
   // TRANSCENDENT (1) — 1/100000000
   { id:100,name:'??? The Unnamed ???',rarity:'transcendent', odds:100000000, sym:'✦', c:['#ffffff','#fbbf24','#ffffff'], img:'', desc:'Beyond name. Beyond form. Beyond roll.' },
 ];
+// Money rewards by rarity tier
+const MONEY_REWARDS = {
+  common:       { base: 5,    first: 20 },
+  uncommon:     { base: 25,   first: 100 },
+  rare:         { base: 100,  first: 500 },
+  epic:         { base: 500,  first: 2500 },
+  legendary:    { base: 2500, first: 15000 },
+  mythical:     { base: 15000, first: 100000 },
+  divine:       { base: 100000, first: 750000 },
+  celestial:    { base: 750000, first: 5000000 },
+  transcendent: { base: 5000000, first: 50000000 },
+};
 
+function calculateMoneyReward(aura, isFirstDiscovery){
+  const reward = MONEY_REWARDS[aura.rarity];
+  let amount = reward.base;
+  
+  // Random variance ±20%
+  const variance = 0.8 + Math.random() * 0.4;
+  amount = Math.floor(amount * variance);
+  
+  // First discovery bonus
+  if(isFirstDiscovery){
+    amount = reward.first;
+  }
+  
+  return amount;
+}
 // ---------- ACHIEVEMENTS ----------
 const ACHIEVEMENTS = [
   { id:'first',    name:'First Steps',      desc:'Roll your first aura',        icon:'🎲', check:s=>s.totalRolls>=1 },
@@ -1205,6 +1373,8 @@ const ACHIEVEMENTS = [
 const DEFAULT_STATE = {
   totalRolls: 0,
   discovered: {}, // id -> count
+  money: 0,
+  upgrades: { fastRoll: false, turboRoll: false },
   counts: {},     // id -> count
   lastRolled: {}, // id -> timestamp
   favorites: [],
@@ -1244,10 +1414,11 @@ function loadState(){
     s.counts   = new Map(Object.entries(p.counts||{}).map(([k,v])=>[+k,v]));
     s.lastRolled = new Map(Object.entries(p.lastRolled||{}).map(([k,v])=>[+k,v]));
     s.settings = Object.assign(structuredClone(DEFAULT_STATE.settings), p.settings||{});
+    s.upgrades = Object.assign(structuredClone(DEFAULT_STATE.upgrades), p.upgrades || {});
     // Copy scalar fields (totalRolls, favorites, equipped, bestAuraId, achievements, lastDaily)
-    ['totalRolls','favorites','equipped','bestAuraId','achievements','lastDaily'].forEach(k=>{
-      if(k in p) s[k] = p[k];
-    });
+    ['totalRolls','money','favorites','equipped','bestAuraId','achievements','lastDaily'].forEach(k=>{
+  if(k in p) s[k] = p[k];
+});
     return s;
   }catch(e){
     console.warn('loadState failed, starting fresh:', e);
@@ -1460,9 +1631,14 @@ async function doRoll(){
     const aura = rollAura();
     currentAura = aura;
     state.totalRolls++;
+    
+    const isFirstDiscovery = !state.discovered.has(aura.id);
     state.discovered.set(aura.id, (state.discovered.get(aura.id)||0)+1);
     state.counts.set(aura.id, (state.counts.get(aura.id)||0)+1);
     state.lastRolled.set(aura.id, Date.now());
+    
+    const moneyEarned = calculateMoneyReward(aura, isFirstDiscovery);
+    state.money += moneyEarned;
 
     const order = RARITIES[aura.rarity].order;
     if(!state.bestAuraId){
@@ -1477,21 +1653,15 @@ async function doRoll(){
     rollBtn.classList.remove('rolling');
     $('#auraDisplay').classList.remove('rolling');
     await revealAura(aura);
-
+    
+    showMoneyEarned(moneyEarned, isFirstDiscovery);
     checkAchievements();
     updateHeader();
+    updateMiniRoller(aura, moneyEarned);
+    refreshActiveScreen();
     saveState();
-if(autoRolling){
-  const shouldStop = state.settings.autoStop && order >= 2;
-  if(shouldStop){
-    stopAutoRoll();
-    showToast(`Auto-roll stopped: ${RARITIES[aura.rarity].label} ${aura.name}`, 'rare');
-  } else {
-    const delay = turboMode ? 100 : (fastMode ? 300 : state.settings.autoDelay*1000);
-    autoRollTimer = setTimeout(doRoll, delay);
-  }
-}
-    if(autoRollTimer){
+
+    if(autoRolling){
       const shouldStop = state.settings.autoStop && order >= 2;
       if(shouldStop){
         stopAutoRoll();
@@ -1543,7 +1713,30 @@ async function revealAura(aura){
   if(order >= 4){
     showAnnouncement(aura);
   }
-
+function showMoneyEarned(amount, isFirst){
+  const display = document.createElement('div');
+  display.style.cssText = `
+    position:fixed;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-size:48px;font-weight:800;
+    color:#fbbf24;
+    text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
+    pointer-events:none;
+    z-index:150;
+    animation:moneyFloat 1.5s ease-out forwards;
+  `;
+  
+  const prefix = isFirst ? '✨ FIRST DISCOVERY! ' : '+';
+  display.textContent = `${prefix}$${amount.toLocaleString()}`;
+  
+  document.body.appendChild(display);
+  
+  setTimeout(()=>display.remove(), 1500);
+  
+  // Update header
+  updateHeader();
+}
   // Update info
   $('#auraName').textContent = aura.name;
   $('#auraName').style.background = `linear-gradient(180deg, ${aura.c[0]}, ${aura.c[1]})`;
@@ -1631,30 +1824,40 @@ function startAmbientParticles(aura){
   }, 200);
 }
 
-function showAnnouncement(aura){
-  const ann = $('#announcement');
-  const order = RARITIES[aura.rarity].order;
-  const labels = {
-    4:'LEGENDARY DISCOVERY',
-    5:'MYTHICAL DISCOVERY',
-    6:'DIVINE DISCOVERY',
-    7:'CELESTIAL DISCOVERY',
-    8:'TRANSCENDENT DISCOVERY',
-  };
-  $('#annLabel').textContent = labels[order] || 'RARE DISCOVERY';
-  $('#annTitle').textContent = `${aura.name} — 1 in ${aura.odds.toLocaleString()}`;
-  ann.classList.add('show');
-  setTimeout(()=>ann.classList.remove('show'), 4000);
+function showMoneyEarned(amount, isFirst){
+  const display = document.createElement('div');
+  display.style.cssText = `
+    position:fixed;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-size:48px;font-weight:800;
+    color:#fbbf24;
+    text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
+    pointer-events:none;
+    z-index:150;
+    animation:moneyFloat 1.5s ease-out forwards;
+  `;
+  
+  const prefix = isFirst ? '✨ FIRST DISCOVERY! ' : '+';
+  display.textContent = `${prefix}$${amount.toLocaleString()}`;
+  
+  document.body.appendChild(display);
+  setTimeout(()=>display.remove(), 1500);
+  updateHeader();
 }
 
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 let autoRolling = false;
-
 function startAutoRoll(){
   if(autoRolling) return;
   autoRolling = true;
   autoBtn.classList.add('active');
   doRoll();
+  // Show mini-roller if we're not on the roll screen
+  const activeScreen = document.querySelector('.screen.active');
+  if(activeScreen && activeScreen.id !== 'screen-roll'){
+    showMiniRoller(true);
+  }
 }
 
 function stopAutoRoll(){
@@ -1664,6 +1867,8 @@ function stopAutoRoll(){
     autoRollTimer = null;
   }
   autoBtn.classList.remove('active');
+  // Hide mini-roller when auto-roll stops
+  $('#miniRoller').classList.remove('visible');
 }
 
 function toggleAutoRoll(){
@@ -1942,18 +2147,91 @@ function checkAchievements(){
     });
   }
 }
+// ---------- MINI ROLLER ----------
+let miniCollapsed = false;
 
+function updateMiniRoller(aura, moneyEarned){
+  const orb = $('#miniOrb');
+  const name = $('#miniName');
+  const rarity = $('#miniRarity');
+  const money = $('#miniMoney');
+  
+  // Update orb visual
+  orb.style.background = `radial-gradient(circle at 30% 30%, ${aura.c[0]}, ${aura.c[1]} 60%, ${aura.c[2]})`;
+  orb.style.boxShadow = `0 0 20px ${aura.c[1]}80`;
+  orb.style.color = aura.c[1];
+  
+  // Render symbol (image or text)
+  orb.innerHTML = '';
+  if(aura.img){
+    const img = document.createElement('img');
+    img.src = aura.img;
+    img.alt = aura.name;
+    img.draggable = false;
+    orb.appendChild(img);
+  } else {
+    const span = document.createElement('span');
+    span.className = 'symbol';
+    span.textContent = aura.sym;
+    orb.appendChild(span);
+  }
+  
+  name.textContent = aura.name;
+  name.style.background = `linear-gradient(180deg, ${aura.c[0]}, ${aura.c[1]})`;
+  name.style.webkitBackgroundClip = 'text';
+  name.style.backgroundClip = 'text';
+  name.style.color = 'transparent';
+  
+  rarity.textContent = RARITIES[aura.rarity].label;
+  rarity.style.color = RARITIES[aura.rarity].color;
+  
+  money.textContent = '$' + state.money.toLocaleString();
+}
+
+function refreshActiveScreen(){
+  // Re-render whichever screen is currently active so data stays in sync
+  const active = document.querySelector('.screen.active');
+  if(!active) return;
+  if(active.id === 'screen-inventory') renderInventory();
+  else if(active.id === 'screen-stats') renderStats();
+  else if(active.id === 'screen-shop'){
+    $('#shopMoney').textContent = '$' + state.money.toLocaleString();
+    renderShop();
+  }
+}
+
+function showMiniRoller(show){
+  const el = $('#miniRoller');
+  // Only show if requested AND auto-roll is active
+  if(show && autoRolling){
+    el.classList.add('visible');
+  } else {
+    el.classList.remove('visible');
+  }
+}
+
+function toggleMiniCollapse(){
+  miniCollapsed = !miniCollapsed;
+  const el = $('#miniRoller');
+  const btn = $('#miniCollapse');
+  el.classList.toggle('collapsed', miniCollapsed);
+  btn.textContent = miniCollapsed ? '+' : '−';
+}
 // ---------- UI ----------
 function updateHeader(){
+  $('#hdrMoney').textContent = '$' + state.money.toLocaleString();
   $('#hdrRolls').textContent = state.totalRolls.toLocaleString();
   $('#hdrFound').textContent = state.discovered.size;
 }
-
 function switchScreen(name){
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $(`#screen-${name}`).classList.add('active');
   $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.screen===name));
+    // Show mini-roller only on non-roll screens AND only when auto-rolling
+  showMiniRoller(name !== 'roll' && autoRolling);
+  
   if(name==='inventory') renderInventory();
+  if(name==='shop') renderShop();
   if(name==='stats') renderStats();
   playClickSound();
 }
@@ -1965,7 +2243,87 @@ function showToast(msg, type=''){
   clearTimeout(t._timer);
   t._timer = setTimeout(()=>t.classList.remove('show'), 2500);
 }
+// ---------- SHOP ----------
+const SHOP_ITEMS = [
+  { 
+    id: 'fastRoll', 
+    name: 'Fast Roll', 
+    desc: 'Reduces roll animation time significantly.', 
+    cost: 5000, 
+    icon: '⚡',
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/FastRoll.png' // Add your image URL here, or leave empty to use the icon emoji
+  },
+  { 
+    id: 'turboRoll', 
+    name: 'Turbo Roll', 
+    desc: 'Instant rolls for maximum grinding efficiency.', 
+    cost: 25000, 
+    icon: '🚀',
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/TurboRoll.png' // Add your image URL here, or leave empty to use the icon emoji
+  }
+];
 
+function renderShop(){
+  $('#shopMoney').textContent = '$' + state.money.toLocaleString();
+  const grid = $('#shopGrid');
+  grid.innerHTML = '';
+  
+  SHOP_ITEMS.forEach(item => {
+    const owned = state.upgrades[item.id];
+    const canAfford = state.money >= item.cost;
+    
+    const card = document.createElement('div');
+    card.className = `shop-card ${owned ? 'owned' : ''}`;
+    
+    let btnClass = 'locked';
+    let btnText = ` $${item.cost.toLocaleString()}`;
+    if(owned){
+      btnClass = 'owned';
+      btnText = '✓ Owned';
+    } else if(canAfford){
+      btnClass = 'available';
+      btnText = `Buy $${item.cost.toLocaleString()}`;
+    }
+    
+    const iconHTML = item.img 
+      ? `<img src="${item.img}" alt="${item.name}" style="width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 0 10px var(--accent));" onerror="this.outerHTML='<div class=\\'icon\\'>${item.icon}</div>'">`
+      : `<div class="icon">${item.icon}</div>`;
+    
+    card.innerHTML = `
+      ${iconHTML}
+      <div class="name">${item.name}</div>
+      <div class="desc">${item.desc}</div>
+      <button class="buy-btn ${btnClass}" data-buy="${item.id}" ${owned || !canAfford ? 'disabled' : ''}>
+        ${btnText}
+      </button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// Handle shop purchases
+$('#shopGrid').addEventListener('click', (e)=>{
+  const btn = e.target.closest('[data-buy]');
+  if(!btn || btn.disabled) return;
+  
+  const itemId = btn.dataset.buy;
+  const item = SHOP_ITEMS.find(i=>i.id === itemId);
+  if(!item || state.upgrades[itemId]) return;
+  
+  if(state.money >= item.cost){
+    state.money -= item.cost;
+    state.upgrades[itemId] = true;
+    saveState();
+    renderShop();
+    updateRollButtons();
+    updateHeader();
+    updateRollButtons();
+    playEquipSound();
+    showToast(`Purchased: ${item.name}!`, 'success');
+  } else {
+    showToast('Not enough money!', 'rare');
+  }
+});
 // ---------- SETTINGS ----------
 function setupSettings(){
   const s = state.settings;
@@ -2050,19 +2408,34 @@ function init(){
 
   // Roll options
   fastBtn.addEventListener('click', ()=>{
+    if(!state.upgrades.fastRoll){
+      showToast('Fast Roll is locked! Visit the Shop to unlock.', 'rare');
+      return;
+    }
     fastMode = !fastMode;
     if(fastMode) turboMode = false;
-    fastBtn.classList.toggle('active', fastMode);
-    turboBtn.classList.toggle('active', turboMode);
+    updateRollButtons();
     playClickSound();
   });
+
   turboBtn.addEventListener('click', ()=>{
+    if(!state.upgrades.turboRoll){
+      showToast('Turbo Roll is locked! Visit the Shop to unlock.', 'rare');
+      return;
+    }
     turboMode = !turboMode;
     if(turboMode) fastMode = false;
-    turboBtn.classList.toggle('active', turboMode);
-    fastBtn.classList.toggle('active', fastMode);
+    updateRollButtons();
     playClickSound();
   });
+
+  function updateRollButtons(){
+    fastBtn.classList.toggle('active', fastMode);
+    fastBtn.innerHTML = state.upgrades.fastRoll ? '<span class="dot"></span>FAST' : '<span></span> FAST';
+    
+    turboBtn.classList.toggle('active', turboMode);
+    turboBtn.innerHTML = state.upgrades.turboRoll ? '<span class="dot"></span>TURBO' : '<span></span> TURBO';
+  }
   autoBtn.addEventListener('click', ()=>{
     initAudio();
     if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
@@ -2113,7 +2486,25 @@ function init(){
       $('#modalOverlay').classList.remove('show');
     }
   });
+  // Mini roller events
 
+  $('#miniCollapse').addEventListener('click', toggleMiniCollapse);
+
+  // Sync mini-roller rolling state with main roll button
+  const origRollBtnAdd = rollBtn.classList.add.bind(rollBtn.classList);
+  const origRollBtnRemove = rollBtn.classList.remove.bind(rollBtn.classList);
+  const miniOrb = $('#miniOrb');
+
+  
+  // Observe rolling class changes on main button
+  const observer = new MutationObserver(()=>{
+    const isRolling = rollBtn.classList.contains('rolling');
+    miniOrb.classList.toggle('rolling', isRolling);
+  });
+  observer.observe(rollBtn, { attributes: true, attributeFilter: ['class'] });
+
+  // Initial mini-roller state
+  showMiniRoller(false); // hidden on roll screen initially
   setupSettings();
   updateHeader();
 
