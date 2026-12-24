@@ -1292,10 +1292,10 @@ const AURAS = [
   // RARE (18) — 1/75 to 1/250
   { id:53, name:'Sapphire',     rarity:'rare', odds:75,    sym:'♦',  c:['#93c5fd','#2563eb','#1e3a8a'], img:'https://pngimg.com/uploads/sapphire/sapphire_PNG12.png', desc:'The blue of deep ocean trenches.' },
   { id:54, name:'Ruby',         rarity:'rare', odds:75,    sym:'♥',  c:['#fca5a5','#dc2626','#7f1d1d'], img:'https://purepng.com/public/uploads/large/purepng.com-round-rubyrubyblood-redgemstonemineral-corundumgemsapphires-1701528979929sw29r.png', desc:'Blood of the earth, crystallized.' },
-  { id:55, name:'Emerald',      rarity:'rare', odds:80,    sym:'❖',  c:['#86efac','#16a34a','#14532d'], img:'', desc:'Green fire from Colombian depths.' },
-  { id:56, name:'Diamond',      rarity:'rare', odds:100,   sym:'◆',  c:['#f0f9ff','#bae6fd','#0369a1'], img:'', desc:'Carbon that learned patience.' },
-  { id:57, name:'Alexandrite',  rarity:'rare', odds:125,   sym:'◈',  c:['#d8b4fe','#65a30d','#365314'], img:'', desc:'Changes color with the light.' },
-  { id:58, name:'Tanzanite',    rarity:'rare', odds:125,   sym:'❂',  c:['#c4b5fd','#7c3aed','#4c1d95'], img:'', desc:'Violet found in one place on earth.' },
+  { id:55, name:'Emerald',      rarity:'rare', odds:80,    sym:'❖',  c:['#86efac','#16a34a','#14532d'], img:'https://pngimg.com/uploads/emerald/emerald_PNG22304.png', desc:'Green fire from Colombian depths.' },
+  { id:56, name:'Diamond',      rarity:'rare', odds:100,   sym:'◆',  c:['#f0f9ff','#bae6fd','#0369a1'], img:'https://static.vecteezy.com/system/resources/thumbnails/044/570/849/small/sparkling-cut-diamond-illustration-with-transparent-background-png.png', desc:'Carbon that learned patience.' },
+  { id:57, name:'Alexandrite',  rarity:'rare', odds:125,   sym:'◈',  c:['#d8b4fe','#65a30d','#365314'], img:'https://yourasteria.com/cdn/shop/collections/Alexandrite.png?v=1780491801', desc:'Changes color with the light.' },
+  { id:58, name:'Tanzanite',    rarity:'rare', odds:125,   sym:'❂',  c:['#c4b5fd','#7c3aed','#4c1d95'], img:'https://www.pngarts.com/files/2/Tanzanite-PNG-Pic.png', desc:'Violet found in one place on earth.' },
   { id:59, name:'Paraiba',      rarity:'rare', odds:150,   sym:'✦',  c:['#67e8f9','#06b6d4','#155e75'], img:'', desc:'Electric blue from Brazilian soil.' },
   { id:60, name:'Padparadscha', rarity:'rare', odds:150,   sym:'❀',  c:['#fda4af','#f97316','#7c2d12'], img:'', desc:'Lotus-colored sapphire, rare as dawn.' },
   { id:61, name:'Spinel',       rarity:'rare', odds:175,   sym:'✧',  c:['#fca5a5','#be123c','#4c0519'], img:'', desc:'The gem kings mistook for ruby.' },
@@ -1404,7 +1404,7 @@ const DEFAULT_STATE = {
   totalRolls: 0,
   discovered: {}, // id -> count
   money: 0,
-  upgrades: { fastRoll: false, turboRoll: false },
+  upgrades: { fastRoll: false, turboRoll: false, luckBoost: false, betterLuckBoost: false },
   counts: {},     // id -> count
   lastRolled: {}, // id -> timestamp
   favorites: [],
@@ -1469,13 +1469,33 @@ function saveState(){
 }
 
 // ---------- ROLLING LOGIC ----------
-// Weighted random: each aura weight = 1/odds
-const totalWeight = AURAS.reduce((s,a)=>s + 1/a.odds, 0);
+// Dynamic weight calculation with luck boosts
+function getAuraWeight(aura){
+  let weight = 1 / aura.odds;
+  const order = RARITIES[aura.rarity].order;
+  
+  // Luck Boost: 2x chance for Rare+ (order >= 2)
+  if(state.upgrades.luckBoost && order >= 2){
+    weight *= 2;
+  }
+  
+  // Divine Luck: 3x chance for Epic+ (order >= 3)
+  if(state.upgrades.betterLuckBoost && order >= 3){
+    weight *= 3;
+  }
+  
+  return weight;
+}
+
+function getTotalWeight(){
+  return AURAS.reduce((s,a) => s + getAuraWeight(a), 0);
+}
 
 function rollAura(){
+  const totalWeight = getTotalWeight();
   let r = Math.random() * totalWeight;
   for(const a of AURAS){
-    r -= 1/a.odds;
+    r -= getAuraWeight(a);
     if(r <= 0) return a;
   }
   return AURAS[0];
@@ -2008,6 +2028,7 @@ function openAuraModal(aura){
 const modalSym = $('#modalSymbol');
 modalSym.style.color = discovered ? aura.c[0] : '#555';
 if(discovered){
+  modalSym.style.filter = 'none'; // Reset any previous grayscale
   renderSymbol(modalSym, aura, '120px');
 } else {
   renderSymbol(modalSym, aura, '120px');
@@ -2309,7 +2330,7 @@ const SHOP_ITEMS = [
     desc: 'Reduces roll animation time significantly.', 
     cost: 5000, 
     icon: '⚡',
-    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/FastRoll.png' // Add your image URL here, or leave empty to use the icon emoji
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/FastRoll.png'
   },
   { 
     id: 'turboRoll', 
@@ -2317,7 +2338,23 @@ const SHOP_ITEMS = [
     desc: 'Instant rolls for maximum grinding efficiency.', 
     cost: 25000, 
     icon: '🚀',
-    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/TurboRoll.png' // Add your image URL here, or leave empty to use the icon emoji
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/TurboRoll.png'
+  },
+  { 
+    id: 'luckBoost', 
+    name: 'Luck Boost', 
+    desc: 'Doubles your chance of rolling Rare auras or better.', 
+    cost: 1000000, 
+    icon: '🍀',
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/LuckBoost.png'
+  },
+  { 
+    id: 'betterLuckBoost', 
+    name: 'Divine Luck', 
+    desc: 'Triples your chance of rolling Epic auras or better. Stacks with Luck Boost!', 
+    cost: 5000000, 
+    icon: '✨',
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/DivineLuckBoost.png'
   }
 ];
 
