@@ -959,10 +959,16 @@
     overflow:hidden;
   }
   .cutscene.active{display:flex;animation:cutsceneFadeIn .5s ease-out;}
+  .cutscene.fade-out{animation:cutsceneFadeOut .8s ease-in forwards;}
   
   @keyframes cutsceneFadeIn{
     from{opacity:0}
     to{opacity:1}
+  }
+  
+  @keyframes cutsceneFadeOut{
+    from{opacity:1}
+    to{opacity:0}
   }
   
   .cutscene-ring{
@@ -2409,8 +2415,11 @@ function playCutscene(aura){
                      aura.rarity === 'divine' ? 3000 : 2500;
     
     setTimeout(() => {
-      cutscene.classList.remove('active');
-      resolve();
+      cutscene.classList.add('fade-out');
+      setTimeout(() => {
+        cutscene.classList.remove('active', 'fade-out');
+        resolve();
+      }, 800); // Match the fade-out animation duration
     }, duration);
   });
 }
