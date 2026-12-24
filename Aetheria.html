@@ -2051,7 +2051,21 @@ function showMoneyEarned(amount, isFirst){
   
   updateHeader();
 }
-
+function showAnnouncement(aura){
+  const ann = $('#announcement');
+  const order = RARITIES[aura.rarity].order;
+  const labels = {
+    4:'LEGENDARY DISCOVERY',
+    5:'MYTHICAL DISCOVERY',
+    6:'DIVINE DISCOVERY',
+    7:'CELESTIAL DISCOVERY',
+    8:'TRANSCENDENT DISCOVERY',
+  };
+  $('#annLabel').textContent = labels[order] || 'RARE DISCOVERY';
+  $('#annTitle').textContent = `${aura.name} — 1 in ${aura.odds.toLocaleString()}`;
+  ann.classList.add('show');
+  setTimeout(()=>ann.classList.remove('show'), 4000);
+}
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 let autoRolling = false;
 function startAutoRoll(){
