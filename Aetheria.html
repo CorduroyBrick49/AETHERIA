@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>AETHERIA — The Aura Hunt</title>
+<style>
+  :root{
+    --bg-0:#07080d;
+    --bg-1:#0d1018;
+    --bg-2:#141824;
+    --bg-3:#1c2232;
+    --line:rgba(140,170,220,.12);
+    --line-strong:rgba(140,170,220,.25);
+    --text:#e6ecf7;
+    --text-dim:#8a94ab;
+    --text-faint:#5a6378;
+    --accent:#6cc7ff;
+    --accent-2:#a78bfa;
+    --accent-3:#22d3ee;
+    --gold:#fbbf24;
+    --danger:#f87171;
+    --success:#34d399;
+    --shadow:0 10px 40px rgba(0,0,0,.5);
+    --glow:0 0 40px rgba(108,199,255,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    font-family:'Inter','Segoe UI',system-ui,sans-serif;
+    background:var(--bg-0);
+    color:var(--text);
+    user-select:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  input,select{font-family:inherit;}
+
+  /* Background ambience */
+  .bg-stars{
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(108,199,255,.08), transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(167,139,250,.08), transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(34,211,238,.04), transparent 70%);
+  }
+  .bg-stars::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1px 1px at 60% 40%, rgba(255,255,255,.3), transparent),
+      radial-gradient(1px 1px at 80% 85%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 45% 15%, rgba(255,255,255,.3), transparent),
+      radial-gradient(1px 1px at 90% 30%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1px 1px at 15% 90%, rgba(255,255,255,.3), transparent),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,.4), transparent);
+    background-size:100% 100%;
+    animation:twinkle 8s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{0%{opacity:.5}100%{opacity:1}}
+
+  #app{
+    position:relative;z-index:1;
+    display:grid;grid-template-rows:auto 1fr;
+    height:100vh;width:100vw;
+  }
+
+  /* Header */
+  .header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;
+    background:linear-gradient(180deg, rgba(13,16,24,.95), rgba(13,16,24,.7));
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(12px);
+    z-index:10;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-size:18px;font-weight:700;letter-spacing:2px;
+  }
+  .logo-mark{
+    width:32px;height:32px;border-radius:50%;
+    background:conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+    box-shadow:0 0 20px rgba(108,199,255,.5);
+    animation:spin 8s linear infinite;
+    position:relative;
+  }
+  .logo-mark::after{
+    content:"";position:absolute;inset:4px;border-radius:50%;
+    background:var(--bg-1);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .logo-text{
+    background:linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .nav{display:flex;gap:4px;}
+  .nav-btn{
+    padding:8px 16px;border-radius:8px;
+    font-size:13px;font-weight:600;color:var(--text-dim);
+    transition:all .2s;
+    position:relative;
+  }
+  .nav-btn:hover{color:var(--text);background:rgba(255,255,255,.04);}
+  .nav-btn.active{
+    color:var(--accent);
+    background:rgba(108,199,255,.08);
+  }
+  .nav-btn.active::after{
+    content:"";position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);
+    width:60%;height:2px;background:var(--accent);border-radius:2px;
+    box-shadow:0 0 8px var(--accent);
+  }
+  .stats-mini{
+    display:flex;gap:16px;align-items:center;
+    font-size:12px;color:var(--text-dim);
+  }
+  .stat-pill{
+    display:flex;align-items:center;gap:6px;
+    padding:6px 12px;border-radius:20px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--line);
+  }
+  .stat-pill .val{color:var(--text);font-weight:700;}
+
+  /* Main content */
+  .main{
+    position:relative;overflow:hidden;
+  }
+  .screen{
+    position:absolute;inset:0;
+    display:none;
+    padding:24px;
+    overflow-y:auto;
+  }
+  .screen.active{display:block;animation:fadeIn .3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ===== ROLL SCREEN ===== */
+  .roll-screen{
+    display:none;
+    flex-direction:column;
+    align-items:center;justify-content:center;
+    height:100%;
+    gap:30px;
+    position:relative;
+  }
+  .roll-screen.active{display:flex;}
+
+  .aura-display{
+    position:relative;
+    width:min(420px, 80vw);
+    height:min(420px, 80vw);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .aura-orb{
+    position:relative;
+    width:70%;height:70%;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .5s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .aura-orb .symbol{
+    font-size:120px;
+    filter:drop-shadow(0 0 20px currentColor);
+    z-index:3;
+    transition:all .5s;
+  }
+  .aura-ring{
+    position:absolute;inset:0;border-radius:50%;
+    border:2px solid currentColor;
+    opacity:.3;
+    animation:ringPulse 3s ease-in-out infinite;
+  }
+  .aura-ring.r2{inset:8%;animation-delay:.5s;opacity:.2;}
+  .aura-ring.r3{inset:16%;animation-delay:1s;opacity:.15;}
+  @keyframes ringPulse{
+    0%,100%{transform:scale(1);opacity:.3;}
+    50%{transform:scale(1.05);opacity:.1;}
+  }
+  .aura-glow{
+    position:absolute;inset:-30%;border-radius:50%;
+    filter:blur(40px);opacity:.5;
+    transition:all .5s;
+    z-index:0;
+  }
+  .aura-particles{
+    position:absolute;inset:-20%;pointer-events:none;z-index:2;
+  }
+  .particle{
+    position:absolute;width:4px;height:4px;border-radius:50%;
+    background:currentColor;
+    box-shadow:0 0 8px currentColor;
+  }
+
+  .aura-info{
+    text-align:center;
+    min-height:80px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+  }
+  .aura-name{
+    font-size:32px;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(180deg, #fff, #a0a8c0);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    transition:all .4s;
+  }
+  .aura-rarity{
+    font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+    padding:4px 14px;border-radius:20px;
+    border:1px solid currentColor;
+    transition:all .4s;
+  }
+  .aura-odds{
+    font-size:12px;color:var(--text-dim);
+    font-family:'Courier New',monospace;
+  }
+  .aura-desc{
+    font-size:13px;color:var(--text-dim);
+    max-width:400px;text-align:center;font-style:italic;
+    min-height:18px;
+  }
+
+  /* Roll button */
+  .roll-controls{
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+  }
+  .roll-btn{
+    position:relative;
+    width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #2a3550, #0f1420);
+    border:3px solid rgba(108,199,255,.3);
+    color:var(--text);
+    font-size:32px;font-weight:800;letter-spacing:4px;
+    box-shadow:
+      0 0 60px rgba(108,199,255,.2),
+      inset 0 0 40px rgba(108,199,255,.1),
+      inset 0 -10px 20px rgba(0,0,0,.4);
+    transition:all .15s;
+    overflow:hidden;
+  }
+  .roll-btn::before{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 0deg, transparent, rgba(108,199,255,.3), transparent, rgba(167,139,250,.3), transparent);
+    animation:spin 6s linear infinite;
+    opacity:.5;
+  }
+  .roll-btn::after{
+    content:"";position:absolute;inset:8px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #1a2238, #0a0d15);
+    z-index:0;
+  }
+  .roll-btn span{position:relative;z-index:1;}
+  .roll-btn:hover{
+    transform:scale(1.03);
+    box-shadow:
+      0 0 80px rgba(108,199,255,.4),
+      inset 0 0 40px rgba(108,199,255,.15),
+      inset 0 -10px 20px rgba(0,0,0,.4);
+  }
+  .roll-btn:active{transform:scale(.97);}
+  .roll-btn.rolling{
+    animation:rollShake .1s linear infinite;
+  }
+  @keyframes rollShake{
+    0%,100%{transform:translate(0,0) rotate(0);}
+    25%{transform:translate(-2px,1px) rotate(-1deg);}
+    75%{transform:translate(2px,-1px) rotate(1deg);}
+  }
+
+  .roll-options{
+    display:flex;gap:10px;align-items:center;
+    flex-wrap:wrap;justify-content:center;
+  }
+  .opt-btn{
+    padding:8px 16px;border-radius:8px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--line);
+    font-size:12px;font-weight:600;color:var(--text-dim);
+    transition:all .2s;
+    display:flex;align-items:center;gap:6px;
+  }
+  .opt-btn:hover{background:rgba(255,255,255,.08);color:var(--text);}
+  .opt-btn.active{
+    background:rgba(108,199,255,.1);
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .opt-btn .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--text-faint);
+  }
+  .opt-btn.active .dot{background:var(--accent);box-shadow:0 0 6px var(--accent);}
+
+  /* Rolling animation */
+  .rolling .aura-orb{
+    animation:rollSpin .4s linear infinite;
+  }
+  @keyframes rollSpin{to{transform:rotate(360deg)}}
+  .rolling .aura-orb .symbol{
+    animation:rollFlicker .1s steps(2) infinite;
+  }
+  @keyframes rollFlicker{
+    0%{opacity:1}50%{opacity:.3}
+  }
+
+  /* Reveal effects by rarity */
+  .reveal-common .aura-orb{animation:revealPop .6s cubic-bezier(.2,.9,.3,1.4);}
+  .reveal-uncommon .aura-orb{animation:revealPop .7s cubic-bezier(.2,.9,.3,1.4);}
+  .reveal-rare .aura-orb{animation:revealPop .8s cubic-bezier(.2,.9,.3,1.5);}
+  .reveal-epic .aura-orb{animation:revealEpic 1s cubic-bezier(.2,.9,.3,1.5);}
+  .reveal-legendary .aura-orb{animation:revealEpic 1.2s cubic-bezier(.2,.9,.3,1.6);}
+  .reveal-mythical .aura-orb{animation:revealMythical 1.5s cubic-bezier(.2,.9,.3,1.6);}
+  .reveal-divine .aura-orb{animation:revealDivine 1.8s cubic-bezier(.2,.9,.3,1.6);}
+  .reveal-celestial .aura-orb{animation:revealDivine 2s cubic-bezier(.2,.9,.3,1.7);}
+  .reveal-transcendent .aura-orb{animation:revealTranscendent 2.5s cubic-bezier(.2,.9,.3,1.8);}
+
+  @keyframes revealPop{
+    0%{transform:scale(.3);opacity:0}
+    60%{transform:scale(1.15)}
+    100%{transform:scale(1);opacity:1}
+  }
+  @keyframes revealEpic{
+    0%{transform:scale(.2) rotate(-180deg);opacity:0;filter:blur(20px)}
+    60%{transform:scale(1.3) rotate(0);filter:blur(0)}
+    100%{transform:scale(1);opacity:1}
+  }
+  @keyframes revealMythical{
+    0%{transform:scale(0) rotate(-360deg);opacity:0;filter:blur(30px) brightness(3)}
+    50%{transform:scale(1.5) rotate(0);filter:blur(0) brightness(2)}
+    100%{transform:scale(1);opacity:1;filter:blur(0) brightness(1)}
+  }
+  @keyframes revealDivine{
+    0%{transform:scale(0);opacity:0;filter:blur(40px) brightness(5)}
+    40%{transform:scale(2);filter:blur(0) brightness(3)}
+    70%{transform:scale(.9)}
+    100%{transform:scale(1);opacity:1;filter:blur(0) brightness(1)}
+  }
+  @keyframes revealTranscendent{
+    0%{transform:scale(0) rotate(-720deg);opacity:0;filter:blur(50px) brightness(10) hue-rotate(0deg)}
+    30%{transform:scale(2.5) rotate(0);filter:blur(0) brightness(5) hue-rotate(180deg)}
+    60%{transform:scale(.8);filter:brightness(2) hue-rotate(360deg)}
+    100%{transform:scale(1);opacity:1;filter:blur(0) brightness(1) hue-rotate(0deg)}
+  }
+
+  /* Flash overlay */
+  .flash{
+    position:fixed;inset:0;background:#fff;
+    opacity:0;pointer-events:none;z-index:100;
+  }
+  .flash.active{animation:flashAnim .8s ease-out;}
+  @keyframes flashAnim{
+    0%{opacity:0}
+    10%{opacity:.9}
+    100%{opacity:0}
+  }
+
+  /* Announcement banner */
+  .announcement{
+    position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-100px);
+    padding:16px 32px;border-radius:12px;
+    background:linear-gradient(135deg, rgba(251,191,36,.2), rgba(167,139,250,.2));
+    border:2px solid var(--gold);
+    box-shadow:0 0 40px rgba(251,191,36,.4);
+    z-index:200;
+    opacity:0;transition:all .5s cubic-bezier(.2,.9,.3,1.4);
+    text-align:center;
+    max-width:90vw;
+  }
+  .announcement.show{
+    opacity:1;transform:translateX(-50%) translateY(0);
+  }
+  .announcement .label{
+    font-size:11px;letter-spacing:3px;color:var(--gold);
+    font-weight:700;margin-bottom:4px;
+  }
+  .announcement .title{
+    font-size:20px;font-weight:800;
+    background:linear-gradient(90deg, var(--gold), #fff, var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  /* ===== INVENTORY SCREEN ===== */
+  .inv-header{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:20px;flex-wrap:wrap;gap:12px;
+  }
+  .inv-title{
+    font-size:24px;font-weight:800;letter-spacing:1px;
+  }
+  .inv-title span{color:var(--accent);}
+  .inv-controls{display:flex;gap:8px;flex-wrap:wrap;}
+  .search-box{
+    padding:8px 14px;border-radius:8px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--line);
+    color:var(--text);font-size:13px;
+    width:200px;
+    transition:all .2s;
+  }
+  .search-box:focus{outline:none;border-color:var(--accent);background:rgba(108,199,255,.05);}
+  .filter-btn{
+    padding:8px 14px;border-radius:8px;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--line);
+    font-size:12px;font-weight:600;color:var(--text-dim);
+    transition:all .2s;
+  }
+  .filter-btn:hover{background:rgba(255,255,255,.08);color:var(--text);}
+  .filter-btn.active{background:rgba(108,199,255,.1);border-color:var(--accent);color:var(--accent);}
+
+  .inv-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(110px, 1fr));
+    gap:10px;
+  }
+  .aura-card{
+    aspect-ratio:1;
+    border-radius:12px;
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;
+    padding:8px;
+    cursor:pointer;
+    transition:all .2s;
+    position:relative;
+    overflow:hidden;
+  }
+  .aura-card:hover{
+    transform:translateY(-2px);
+    border-color:var(--line-strong);
+    background:rgba(255,255,255,.06);
+  }
+  .aura-card.discovered{
+    background:linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+  }
+  .aura-card.undiscovered{
+    background:rgba(0,0,0,.4);
+    cursor:default;
+  }
+  .aura-card.undiscovered:hover{transform:none;}
+  .aura-card.equipped{
+    border-color:var(--accent);
+    box-shadow:0 0 20px rgba(108,199,255,.3);
+  }
+  .aura-card.favorited::before{
+    content:"★";position:absolute;top:4px;right:6px;
+    color:var(--gold);font-size:12px;
+    text-shadow:0 0 4px var(--gold);
+  }
+  .aura-card .sym{
+    font-size:40px;
+    filter:drop-shadow(0 0 8px currentColor);
+  }
+  .aura-card.undiscovered .sym{
+    filter:grayscale(1) brightness(.3);
+    color:#fff !important;
+  }
+  .aura-card .nm{
+    font-size:10px;font-weight:700;text-align:center;
+    color:var(--text);
+    line-height:1.2;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .aura-card.undiscovered .nm{color:var(--text-faint);}
+  .aura-card .rt{
+    font-size:8px;letter-spacing:1px;font-weight:700;
+    padding:2px 6px;border-radius:8px;
+    border:1px solid currentColor;
+    text-transform:uppercase;
+  }
+  .aura-card.undiscovered .rt{display:none;}
+  .aura-card .cnt{
+    position:absolute;bottom:4px;left:6px;
+    font-size:9px;color:var(--text-dim);
+    font-family:'Courier New',monospace;
+  }
+
+  /* Aura detail modal */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.8);
+    backdrop-filter:blur(8px);
+    z-index:500;
+    display:none;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .modal-overlay.show{display:flex;animation:fadeIn .2s;}
+  .modal{
+    background:linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border:1px solid var(--line-strong);
+    border-radius:16px;
+    padding:30px;
+    max-width:500px;width:100%;
+    box-shadow:var(--shadow);
+    position:relative;
+    max-height:90vh;overflow-y:auto;
+  }
+  .modal-close{
+    position:absolute;top:12px;right:12px;
+    width:32px;height:32px;border-radius:50%;
+    background:rgba(255,255,255,.05);
+    color:var(--text-dim);
+    font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .2s;
+  }
+  .modal-close:hover{background:rgba(255,255,255,.1);color:var(--text);}
+  .modal-orb{
+    width:160px;height:160px;margin:0 auto 20px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .modal-orb .symbol{font-size:80px;filter:drop-shadow(0 0 20px currentColor);}
+  .modal-name{
+    font-size:28px;font-weight:800;text-align:center;margin-bottom:4px;
+  }
+  .modal-rarity{
+    text-align:center;font-size:12px;letter-spacing:3px;font-weight:700;
+    padding:4px 14px;border-radius:20px;
+    border:1px solid currentColor;
+    display:inline-block;margin:0 auto 16px;
+  }
+  .modal-rarity-wrap{text-align:center;margin-bottom:16px;}
+  .modal-odds{
+    text-align:center;font-size:14px;color:var(--text-dim);
+    font-family:'Courier New',monospace;margin-bottom:16px;
+  }
+  .modal-desc{
+    text-align:center;font-size:14px;color:var(--text-dim);
+    font-style:italic;margin-bottom:20px;line-height:1.6;
+  }
+  .modal-stats{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    margin-bottom:20px;
+  }
+  .modal-stat{
+    padding:12px;border-radius:10px;
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--line);
+    text-align:center;
+  }
+  .modal-stat .lbl{font-size:10px;color:var(--text-dim);letter-spacing:1px;margin-bottom:4px;}
+  .modal-stat .val{font-size:18px;font-weight:800;color:var(--text);}
+  .modal-actions{display:flex;gap:8px;}
+  .modal-btn{
+    flex:1;padding:12px;border-radius:10px;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--line);
+    font-size:13px;font-weight:600;
+    transition:all .2s;
+  }
+  .modal-btn:hover{background:rgba(255,255,255,.1);}
+  .modal-btn.primary{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color:transparent;
+    color:#fff;
+  }
+  .modal-btn.primary:hover{filter:brightness(1.1);}
+  .modal-btn.active{
+    background:rgba(108,199,255,.15);
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+
+  /* ===== STATS SCREEN ===== */
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+    gap:16px;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    padding:20px;border-radius:14px;
+    background:linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border:1px solid var(--line);
+    position:relative;overflow:hidden;
+  }
+  .stat-card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg, var(--accent), var(--accent-2));
+    opacity:.5;
+  }
+  .stat-card .lbl{
+    font-size:11px;color:var(--text-dim);letter-spacing:2px;
+    text-transform:uppercase;margin-bottom:8px;
+  }
+  .stat-card .val{
+    font-size:28px;font-weight:800;
+    background:linear-gradient(180deg, #fff, #a0a8c0);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .stat-card .sub{font-size:11px;color:var(--text-faint);margin-top:4px;}
+
+  .progress-section{
+    padding:24px;border-radius:14px;
+    background:linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border:1px solid var(--line);
+    margin-bottom:24px;
+  }
+  .progress-title{
+    font-size:14px;font-weight:700;letter-spacing:2px;
+    color:var(--text-dim);margin-bottom:16px;text-transform:uppercase;
+  }
+  .progress-bar{
+    height:12px;border-radius:6px;
+    background:rgba(255,255,255,.05);
+    overflow:hidden;
+    position:relative;
+    margin-bottom:8px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+    border-radius:6px;
+    transition:width .5s cubic-bezier(.2,.9,.3,1);
+    position:relative;
+    overflow:hidden;
+  }
+  .progress-fill::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+    animation:shimmer 2s linear infinite;
+  }
+  @keyframes shimmer{
+    from{transform:translateX(-100%)}
+    to{transform:translateX(100%)}
+  }
+  .progress-labels{
+    display:flex;justify-content:space-between;
+    font-size:12px;color:var(--text-dim);
+  }
+
+  .achievements{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    gap:12px;
+  }
+  .achievement{
+    padding:14px;border-radius:12px;
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--line);
+    display:flex;align-items:center;gap:12px;
+    transition:all .2s;
+  }
+  .achievement.unlocked{
+    background:linear-gradient(135deg, rgba(251,191,36,.08), rgba(167,139,250,.05));
+    border-color:rgba(251,191,36,.3);
+  }
+  .achievement .icon{
+    width:40px;height:40px;border-radius:10px;
+    background:rgba(255,255,255,.05);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+    flex-shrink:0;
+  }
+  .achievement.unlocked .icon{
+    background:linear-gradient(135deg, var(--gold), #f59e0b);
+    box-shadow:0 0 12px rgba(251,191,36,.4);
+  }
+  .achievement .info{flex:1;min-width:0;}
+  .achievement .name{font-size:13px;font-weight:700;margin-bottom:2px;}
+  .achievement .desc{font-size:11px;color:var(--text-dim);}
+  .achievement:not(.unlocked){opacity:.5;}
+
+  /* ===== SETTINGS SCREEN ===== */
+  .settings-section{
+    padding:20px;border-radius:14px;
+    background:linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border:1px solid var(--line);
+    margin-bottom:16px;
+  }
+  .settings-title{
+    font-size:14px;font-weight:700;letter-spacing:2px;
+    color:var(--text-dim);margin-bottom:16px;text-transform:uppercase;
+  }
+  .setting-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .setting-row:last-child{border-bottom:none;}
+  .setting-label{font-size:13px;color:var(--text);}
+  .setting-label .hint{display:block;font-size:11px;color:var(--text-faint);margin-top:2px;}
+  .setting-control{display:flex;align-items:center;gap:10px;}
+  input[type=range]{
+    width:140px;height:4px;
+    -webkit-appearance:none;appearance:none;
+    background:rgba(255,255,255,.1);
+    border-radius:2px;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:14px;height:14px;border-radius:50%;
+    background:var(--accent);
+    cursor:pointer;
+    box-shadow:0 0 8px var(--accent);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;border:none;
+    background:var(--accent);cursor:pointer;
+  }
+  .toggle{
+    width:44px;height:24px;border-radius:12px;
+    background:rgba(255,255,255,.1);
+    position:relative;cursor:pointer;
+    transition:background .2s;
+  }
+  .toggle::after{
+    content:"";position:absolute;top:2px;left:2px;
+    width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:left .2s;
+  }
+  .toggle.on{background:var(--accent);}
+  .toggle.on::after{left:22px;}
+  .val-display{
+    min-width:40px;text-align:right;
+    font-family:'Courier New',monospace;font-size:12px;color:var(--text-dim);
+  }
+  .danger-btn{
+    padding:10px 20px;border-radius:8px;
+    background:rgba(248,113,113,.1);
+    border:1px solid rgba(248,113,113,.3);
+    color:var(--danger);
+    font-size:12px;font-weight:600;
+    transition:all .2s;
+  }
+  .danger-btn:hover{background:rgba(248,113,113,.2);}
+
+  /* Daily reward modal */
+  .daily-modal{
+    position:fixed;inset:0;background:rgba(0,0,0,.85);
+    backdrop-filter:blur(12px);
+    z-index:600;
+    display:none;align-items:center;justify-content:center;
+  }
+  .daily-modal.show{display:flex;animation:fadeIn .3s;}
+  .daily-box{
+    padding:40px;border-radius:20px;
+    background:linear-gradient(135deg, var(--bg-2), var(--bg-1));
+    border:2px solid var(--gold);
+    box-shadow:0 0 60px rgba(251,191,36,.3);
+    text-align:center;
+    max-width:400px;
+  }
+  .daily-icon{font-size:64px;margin-bottom:16px;animation:bounce 1s ease infinite;}
+  @keyframes bounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-10px)}
+  }
+  .daily-title{
+    font-size:24px;font-weight:800;margin-bottom:8px;
+    background:linear-gradient(90deg, var(--gold), #fff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .daily-desc{font-size:13px;color:var(--text-dim);margin-bottom:20px;}
+  .daily-reward{
+    font-size:32px;font-weight:800;color:var(--gold);
+    margin-bottom:20px;
+  }
+  .daily-btn{
+    padding:12px 32px;border-radius:10px;
+    background:linear-gradient(135deg, var(--gold), #f59e0b);
+    color:#000;font-weight:700;
+    transition:all .2s;
+  }
+  .daily-btn:hover{filter:brightness(1.1);transform:scale(1.05);}
+
+  /* Toast */
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
+    padding:12px 24px;border-radius:10px;
+    background:rgba(20,24,36,.95);
+    border:1px solid var(--line-strong);
+    backdrop-filter:blur(12px);
+    font-size:13px;font-weight:600;
+    z-index:400;
+    opacity:0;transition:all .3s cubic-bezier(.2,.9,.3,1.4);
+    box-shadow:var(--shadow);
+    max-width:90vw;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.success{border-color:var(--success);color:var(--success);}
+  .toast.rare{border-color:var(--gold);color:var(--gold);}
+
+  /* Mobile */
+  @media (max-width:720px){
+    .header{padding:10px 14px;flex-wrap:wrap;gap:8px;}
+    .logo{font-size:14px;}
+    .logo-mark{width:26px;height:26px;}
+    .nav-btn{padding:6px 10px;font-size:11px;}
+    .stats-mini{display:none;}
+    .screen{padding:14px;}
+    .roll-btn{width:180px;height:180px;font-size:24px;}
+    .aura-name{font-size:24px;}
+    .aura-display{width:min(320px, 85vw);height:min(320px, 85vw);}
+    .inv-grid{grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));}
+    .search-box{width:140px;}
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px;}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);}
+</style>
+</head>
+<body>
+<div class="bg-stars"></div>
+<div id="app">
+  <header class="header">
+    <div class="logo">
+      <div class="logo-mark"></div>
+      <div class="logo-text">AETHERIA</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-screen="roll">ROLL</button>
+      <button class="nav-btn" data-screen="inventory">INVENTORY</button>
+      <button class="nav-btn" data-screen="stats">STATS</button>
+      <button class="nav-btn" data-screen="settings">SETTINGS</button>
+    </nav>
+    <div class="stats-mini">
+      <div class="stat-pill">🎲 <span class="val" id="hdrRolls">0</span></div>
+      <div class="stat-pill">✨ <span class="val" id="hdrFound">0</span>/100</div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ROLL SCREEN -->
+    <section class="screen roll-screen active" id="screen-roll">
+      <div class="aura-display" id="auraDisplay">
+        <div class="aura-glow" id="auraGlow"></div>
+        <div class="aura-particles" id="auraParticles"></div>
+        <div class="aura-orb" id="auraOrb">
+          <div class="aura-ring"></div>
+          <div class="aura-ring r2"></div>
+          <div class="aura-ring r3"></div>
+          <div class="symbol" id="auraSymbol">✦</div>
+        </div>
+      </div>
+      <div class="aura-info">
+        <div class="aura-name" id="auraName">Awaiting Roll</div>
+        <div class="aura-rarity" id="auraRarity" style="color:var(--text-dim)">Press ROLL to begin</div>
+        <div class="aura-odds" id="auraOdds"></div>
+        <div class="aura-desc" id="auraDesc">Every aura tells a story woven into the aether.</div>
+      </div>
+      <div class="roll-controls">
+        <button class="roll-btn" id="rollBtn"><span>ROLL</span></button>
+        <div class="roll-options">
+          <button class="opt-btn" id="fastBtn"><span class="dot"></span>FAST</button>
+          <button class="opt-btn" id="autoBtn"><span class="dot"></span>AUTO</button>
+          <button class="opt-btn" id="turboBtn"><span class="dot"></span>TURBO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY SCREEN -->
+    <section class="screen" id="screen-inventory">
+      <div class="inv-header">
+        <div class="inv-title">Collection <span id="invCount">0/100</span></div>
+        <div class="inv-controls">
+          <input type="text" class="search-box" id="searchBox" placeholder="Search auras..." />
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="discovered">Found</button>
+          <button class="filter-btn" data-filter="undiscovered">Missing</button>
+          <button class="filter-btn" data-filter="favorites">★</button>
+        </div>
+      </div>
+      <div class="inv-grid" id="invGrid"></div>
+    </section>
+
+    <!-- STATS SCREEN -->
+    <section class="screen" id="screen-stats">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="lbl">Total Rolls</div>
+          <div class="val" id="stTotalRolls">0</div>
+          <div class="sub">Keep rolling, seeker</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Discovered</div>
+          <div class="val" id="stDiscovered">0/100</div>
+          <div class="sub" id="stPct">0% complete</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Rarest Aura</div>
+          <div class="val" id="stRarest" style="font-size:18px;">—</div>
+          <div class="sub" id="stRarestOdds"></div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Luck Index</div>
+          <div class="val" id="stLuck">1.00x</div>
+          <div class="sub">Actual vs expected</div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-title">Collection Progress</div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+        <div class="progress-labels">
+          <span id="progLabel">0 / 100 auras</span>
+          <span id="progPct">0%</span>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-title">Achievements</div>
+        <div class="achievements" id="achList"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section class="screen" id="screen-settings">
+      <div class="settings-section">
+        <div class="settings-title">Audio</div>
+        <div class="setting-row">
+          <div class="setting-label">Master Volume<span class="hint">Overall sound level</span></div>
+          <div class="setting-control">
+            <input type="range" id="setVol" min="0" max="100" value="70" />
+            <div class="val-display" id="setVolVal">70%</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Roll Sound<span class="hint">Whoosh during roll</span></div>
+          <div class="setting-control">
+            <div class="toggle on" id="setRollSnd"></div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Reveal Sound<span class="hint">Chime on aura reveal</span></div>
+          <div class="setting-control">
+            <div class="toggle on" id="setRevealSnd"></div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Mute All</div>
+          <div class="setting-control">
+            <div class="toggle" id="setMute"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">Rolling</div>
+        <div class="setting-row">
+          <div class="setting-label">Animation Speed<span class="hint">Duration of roll animation</span></div>
+          <div class="setting-control">
+            <input type="range" id="setSpeed" min="1" max="5" value="3" />
+            <div class="val-display" id="setSpeedVal">Normal</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Auto-Roll Delay<span class="hint">Pause between auto rolls</span></div>
+          <div class="setting-control">
+            <input type="range" id="setAutoDelay" min="1" max="10" value="3" />
+            <div class="val-display" id="setAutoDelayVal">3.0s</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Auto-Stop on Rare+<span class="hint">Pause auto-roll on Rare or better</span></div>
+          <div class="setting-control">
+            <div class="toggle on" id="setAutoStop"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">Visuals</div>
+        <div class="setting-row">
+          <div class="setting-label">Particles<span class="hint">Ambient aura particles</span></div>
+          <div class="setting-control">
+            <div class="toggle on" id="setParticles"></div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Screen Flash<span class="hint">Flash on rare reveals</span></div>
+          <div class="setting-control">
+            <div class="toggle on" id="setFlash"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">Data</div>
+        <div class="setting-row">
+          <div class="setting-label">Reset Progress<span class="hint">Erase all auras, stats, and settings</span></div>
+          <div class="setting-control">
+            <button class="danger-btn" id="resetBtn">Reset All</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="flash" id="flash"></div>
+<div class="announcement" id="announcement">
+  <div class="label" id="annLabel">RARE DISCOVERY</div>
+  <div class="title" id="annTitle"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">×</button>
+    <div class="modal-orb" id="modalOrb">
+      <div class="aura-ring"></div>
+      <div class="aura-ring r2"></div>
+      <div class="symbol" id="modalSymbol">✦</div>
+    </div>
+    <div class="modal-name" id="modalName"></div>
+    <div class="modal-rarity-wrap"><div class="modal-rarity" id="modalRarity"></div></div>
+    <div class="modal-odds" id="modalOdds"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="lbl">TIMES ROLLED</div><div class="val" id="modalCount">0</div></div>
+      <div class="modal-stat"><div class="lbl">LAST ROLLED</div><div class="val" id="modalLast">—</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" id="modalFav">★ Favorite</button>
+      <button class="modal-btn primary" id="modalEquip">Equip</button>
+    </div>
+  </div>
+</div>
+
+<!-- Daily reward -->
+<div class="daily-modal" id="dailyModal">
+  <div class="daily-box">
+    <div class="daily-icon">🎁</div>
+    <div class="daily-title">Welcome Back!</div>
+    <div class="daily-desc">The aether has blessed your return.</div>
+    <div class="daily-reward" id="dailyReward">+50 Rolls</div>
+    <button class="daily-btn" id="dailyBtn">Claim</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   AETHERIA — The Aura Hunt
+   ============================================================ */
+
+// ---------- AURA DATABASE (100 auras) ----------
+// Rarity tiers: common, uncommon, rare, epic, legendary, mythical, divine, celestial, transcendent
+const RARITIES = {
+  common:       { label:'Common',       color:'#a0a8c0', order:0 },
+  uncommon:     { label:'Uncommon',     color:'#34d399', order:1 },
+  rare:         { label:'Rare',         color:'#60a5fa', order:2 },
+  epic:         { label:'Epic',         color:'#a78bfa', order:3 },
+  legendary:    { label:'Legendary',    color:'#fbbf24', order:4 },
+  mythical:     { label:'Mythical',     color:'#f472b6', order:5 },
+  divine:       { label:'Divine',       color:'#fef3c7', order:6 },
+  celestial:    { label:'Celestial',    color:'#e0e7ff', order:7 },
+  transcendent: { label:'Transcendent', color:'#ffffff', order:8 },
+};
+
+const AURAS = [
+  // COMMON (30) — 1/2 to 1/10
+  { id:1,  name:'Breeze',       rarity:'common', odds:2,    sym:'🌬', c:['#bae6fd','#7dd3fc','#38bdf8'], img:'https://static.vecteezy.com/system/resources/thumbnails/034/337/960/small/lue-wave-ornament-with-transparent-background-png.png', desc:'A whisper of air from distant meadows.' },
+  { id:2,  name:'Ember',        rarity:'common', odds:2,    sym:'🔥', c:['#fed7aa','#fb923c','#ea580c'], img:'https://png.pngtree.com/png-clipart/20241104/original/pngtree-realistic-3d-fire-flame-effect-for-designs-png-image_16672867.png', desc:'A dying spark that refuses to fade.' },
+  { id:3,  name:'Pebble',       rarity:'common', odds:3,    sym:'🪨', c:['#d1d5db','#9ca3af','#6b7280'], img:'https://png.pngtree.com/png-clipart/20250704/original/pngtree-big-rock-stone-isolated-on-transparent-background-png-image_21201528.png', desc:'Smooth, patient, worn by time.' },
+  { id:4,  name:'Dewdrop',      rarity:'common', odds:3,    sym:'💧', c:['#cffafe','#67e8f9','#06b6d4'], img:'https://static.vecteezy.com/system/resources/thumbnails/073/488/064/small/blue-water-drop-isolated-on-transparent-background-png.png', desc:'Morning\'s first quiet gift.' },
+  { id:5,  name:'Leaf',         rarity:'common', odds:4,    sym:'🍃', c:['#d9f99d','#84cc16','#4d7c0f'], img:'https://static.vecteezy.com/system/resources/thumbnails/079/363/641/small/fresh-green-leaf-minimal-botanical-element-isolated-free-png.png', desc:'Falling softly, returning to earth.' },
+  { id:6,  name:'Mist',         rarity:'common', odds:4,    sym:'🌫', c:['#e5e7eb','#9ca3af','#6b7280'], img:'https://www.pngarts.com/files/5/Mist-PNG-High-Quality-Image.png', desc:'A veil between worlds, thin and pale.' },
+  { id:7,  name:'Spark',        rarity:'common', odds:5,    sym:'⚡', c:['#fef08a','#facc15','#ca8a04'], img:'https://static.vecteezy.com/system/resources/thumbnails/023/364/245/small/blue-magic-lightning-and-bright-light-effects-discharge-electric-current-charge-current-natural-phenomena-png.png', desc:'The first breath of lightning.' },
+  { id:8,  name:'Flint',        rarity:'common', odds:5,    sym:'⚫', c:['#6b7280','#374151','#111827'], img:'https://png.pngtree.com/png-vector/20250814/ourlarge/pngtree-gray-rough-flint-rock-with-semi-transparent-quartz-png-image_17178901.webp', desc:'Cold stone hiding a warm secret.' },
+  { id:9,  name:'Puddle',       rarity:'common', odds:6,    sym:'💦', c:['#bfdbfe','#60a5fa','#2563eb'], img:'https://static.vecteezy.com/system/resources/thumbnails/079/936/028/small/blue-water-puddle-spill-liquid-splash-transparent-illustration-png.png', desc:'A small sky fallen to the ground.' },
+  { id:10, name:'Twig',         rarity:'common', odds:6,    sym:'🪵', c:['#d6a77a','#a16207','#78350f'], img:'https://static.vecteezy.com/system/resources/thumbnails/055/079/271/small/thin-wooden-stick-with-rustic-texture-free-png.png', desc:'Broken branch with stories to tell.' },
+  { id:11, name:'Dusk',         rarity:'common', odds:7,    sym:'🌆', c:['#c4b5fd','#7c3aed','#4c1d95'], img:'https://png.pngtree.com/png-vector/20220907/ourmid/pngtree-beautiful-summer-sunset-vector-illustration-png-image_6141750.png', desc:'When day forgets its name.' },
+  { id:12, name:'Dawn',         rarity:'common', odds:7,    sym:'🌅', c:['#fecaca','#fb7185','#be123c'], img:'https://png.pngtree.com/png-vector/20220907/ourmid/pngtree-beautiful-summer-sunset-vector-illustration-png-image_6141750.png', desc:'First blush of a newborn day.' },
+  { id:13, name:'Frost',        rarity:'common', odds:8,    sym:'❄',  c:['#e0f2fe','#7dd3fc','#0284c7'], img:'https://static.vecteezy.com/system/resources/thumbnails/088/471/177/small/3d-render-blue-snowflake-ice-crystal-winter-design-free-png.png', desc:'Winter\'s delicate signature.' },
+  { id:14, name:'Ash',          rarity:'common', odds:8,    sym:'🌫', c:['#9ca3af','#4b5563','#1f2937'], img:'https://png.pngtree.com/png-vector/20250217/ourmid/pngtree-ash-transparent-background-png-image_15495986.png', desc:'What remains after the fire has spoken.' },
+  { id:15, name:'Sand',         rarity:'common', odds:9,    sym:'⏳', c:['#fde68a','#f59e0b','#b45309'], img:'https://static.vecteezy.com/system/resources/thumbnails/032/325/456/small_2x/sand-isolated-on-transparent-background-file-cut-out-ai-generated-png.png', desc:'Countless grains, each a tiny eternity.' },
+  { id:16, name:'Clay',         rarity:'common', odds:9,    sym:'🏺', c:['#fdba74','#c2410c','#7c2d12'], img:'https://static.vecteezy.com/system/resources/previews/058/132/626/non_2x/close-up-of-cracked-dried-red-clay-png.png', desc:'Earth waiting to be shaped.' },
+  { id:17, name:'Moss',         rarity:'common', odds:10,   sym:'🌱', c:['#86efac','#16a34a','#14532d'], img:'https://static.vecteezy.com/system/resources/previews/046/013/256/non_2x/green-moss-isolated-on-transparent-background-free-png.png', desc:'Soft green patience on old stone.' },
+  { id:18, name:'Lichen',       rarity:'common', odds:10,   sym:'🍀', c:['#bef264','#65a30d','#365314'], img:'https://static.vecteezy.com/system/resources/previews/059/524/954/non_2x/lichens-growing-on-rock-showcasing-vibrant-green-and-orange-colors-highlighting-beauty-of-nature-symbiotic-relationships-free-png.png', desc:'The quiet colonizer of forgotten places.' },
+  { id:19, name:'Quartz',       rarity:'common', odds:3,    sym:'💎', c:['#f9fafb','#e5e7eb','#9ca3af'], img:'https://png.pngtree.com/png-vector/20241107/ourmid/pngtree-rose-quartz-stone-isolated-on-transparent-background-png-image_14315580.png', desc:'Clear as a held breath.' },
+  { id:20, name:'Slate',        rarity:'common', odds:4,    sym:'▬',  c:['#94a3b8','#475569','#1e293b'], img:'https://static.vecteezy.com/system/resources/thumbnails/058/988/668/small/black-slate-coaster-drink-placement-surface-rough-stone-texture-cut-out-transparent-png.png', desc:'Layered time made solid.' },
+  { id:21, name:'Copper',       rarity:'common', odds:5,    sym:'🟠', c:['#fdba74','#c2410c','#7c2d12'], img:'https://png.pngtree.com/png-vector/20231016/ourmid/pngtree-realistic-copper-sphere-png-image_10189498.png', desc:'Warm metal that remembers touch.' },
+  { id:22, name:'Tin',          rarity:'common', odds:6,    sym:'⬜', c:['#e5e7eb','#9ca3af','#4b5563'], img:'https://png.pngtree.com/png-clipart/20240918/original/pngtree-roughly-shaped-ingot-of-pure-tin-metal-png-image_16033607.png', desc:'Humble sheen of common craft.' },
+  { id:23, name:'Rust',         rarity:'common', odds:7,    sym:'🟤', c:['#fca5a5','#dc2626','#7f1d1d'], img:'https://static.vecteezy.com/system/resources/previews/055/926/924/non_2x/rusty-metal-fragment-with-detailed-texture-isolated-on-a-transparent-background-showing-decay-and-natural-aging-rust-isolated-on-background-free-png.png', desc:'Time\'s slow kiss on iron.' },
+  { id:24, name:'Bloom',        rarity:'common', odds:8,    sym:'🌸', c:['#fbcfe8','#ec4899','#9d174d'], img:'https://png.pngtree.com/png-clipart/20231016/original/pngtree-sakura-cherry-blossom-flower-png-image_13325006.png', desc:'A petal opening in secret.' },
+  { id:25, name:'Pollen',       rarity:'common', odds:9,    sym:'✿',  c:['#fef08a','#eab308','#854d0e'], img:'https://static.vecteezy.com/system/resources/thumbnails/011/769/960/small/gold-splatter-paint-splash-free-png.png', desc:'Golden dust of quiet reproduction.' },
+  { id:26, name:'Sap',          rarity:'common', odds:10,   sym:'🍯', c:['#fcd34d','#d97706','#78350f'], img:'https://ark.wiki.gg/images/thumb/Sap.png/228px-Sap.png?41c61a', desc:'Slow tears of living wood.' },
+  { id:27, name:'Shell',        rarity:'common', odds:3,    sym:'🐚', c:['#fef3c7','#fcd34d','#b45309'], img:'https://png.pngtree.com/element_pic/00/16/06/10575ab3ad6eeb0.png', desc:'A spiral house abandoned by the sea.' },
+  { id:28, name:'Coral',        rarity:'common', odds:5,    sym:'🪸', c:['#fda4af','#f43f5e','#881337'], img:'https://static.vecteezy.com/system/resources/previews/050/759/437/non_2x/bright-red-coral-specimen-found-in-tropical-waters-transparent-png.png', desc:'A city built in silence.' },
+  { id:29, name:'Pearl',        rarity:'common', odds:7,    sym:'⚪', c:['#fefce8','#fde68a','#a16207'], img:'https://png.pngtree.com/png-vector/20240830/ourmid/pngtree-white-pearl-clipart-isolated-on-black-background-png-image_13673806.png', desc:'An irritation made beautiful.' },
+  { id:30, name:'Drift',        rarity:'common', odds:10,   sym:'☁',  c:['#e0f2fe','#bae6fd','#0369a1'], img:'https://png.pngtree.com/png-vector/20240815/ourmid/pngtree-timeless-beauty-the-allure-of-smooth-driftwood-png-image_13493514.png', desc:'Wandering without destination.' },
+
+  // UNCOMMON (22) — 1/15 to 1/50
+  { id:31, name:'Amber',        rarity:'uncommon', odds:15,   sym:'🟡', c:['#fde68a','#f59e0b','#92400e'], img:'https://png.pngtree.com/png-vector/20250113/ourmid/pngtree-radiant-amber-stone-with-golden-hues-and-intricate-inclusions-png-image_15169740.png', desc:'A million-year-old drop of sunlight.' },
+  { id:32, name:'Jade',         rarity:'uncommon', odds:15,   sym:'🟢', c:['#86efac','#16a34a','#14532d'], img:'https://static.vecteezy.com/system/resources/previews/034/923/971/non_2x/ai-generated-jade-stone-gem-clip-art-free-png.png', desc:'Cool virtue carved in stone.' },
+  { id:33, name:'Onyx',         rarity:'uncommon', odds:18,   sym:'⬛', c:['#374151','#111827','#000000'], img:'https://static.vecteezy.com/system/resources/thumbnails/067/937/428/small_2x/onyx-jewel-closeup-isolated-on-transparent-background-png.png', desc:'Night given weight and form.' },
+  { id:34, name:'Opal',         rarity:'uncommon', odds:18,   sym:'🔮', c:['#e0e7ff','#a5b4fc','#6366f1'], img:'https://png.pngtree.com/png-vector/20241228/ourmid/pngtree-download-opal-gemstone-for-your-designs-png-image_14835324.png', desc:'A rainbow trapped in glass.' },
+  { id:35, name:'Garnet',       rarity:'uncommon', odds:20,   sym:'♦',  c:['#fca5a5','#dc2626','#7f1d1d'], img:'https://static.vecteezy.com/system/resources/previews/057/533/234/non_2x/glossy-red-garnet-jewel-transparent-background-free-png.png', desc:'Deep red heart of the mountain.' },
+  { id:36, name:'Topaz',        rarity:'uncommon', odds:20,   sym:'◈',  c:['#fde68a','#f59e0b','#78350f'], img:'https://static.vecteezy.com/system/resources/previews/026/772/918/non_2x/topaz-with-ai-generated-free-png.png', desc:'Sunshine crystallized.' },
+  { id:37, name:'Zircon',       rarity:'uncommon', odds:22,   sym:'✦',  c:['#a5f3fc','#06b6d4','#155e75'], img:'https://agta.org/wp-content/uploads/2024/08/Zircon-Gemstones-New.png', desc:'Brilliance mistaken for diamond.' },
+  { id:38, name:'Agate',        rarity:'uncommon', odds:25,   sym:'◉',  c:['#fbcfe8','#ec4899','#831843'], img:'https://png.pngtree.com/png-vector/20230317/ourmid/pngtree-agate-with-pendant-png-image_6653902.png', desc:'Banded layers of quiet time.' },
+  { id:39, name:'Lapis',        rarity:'uncommon', odds:25,   sym:'◆',  c:['#93c5fd','#2563eb','#1e3a8a'], img:'https://static.vecteezy.com/system/resources/previews/068/067/989/non_2x/lapis-lazuli-stone-isolated-on-transparent-background-showcasing-its-deep-blue-color-and-unique-texture-png.png', desc:'The blue of ancient kings.' },
+  { id:40, name:'Malachite',    rarity:'uncommon', odds:30,   sym:'◍',  c:['#86efac','#15803d','#14532d'], img:'https://static.vecteezy.com/system/resources/previews/050/562/635/non_2x/macro-mineral-stone-malachite-transparent-background-png.png', desc:'Green swirls of copper dream.' },
+  { id:41, name:'Turquoise',    rarity:'uncommon', odds:30,   sym:'◐',  c:['#67e8f9','#0891b2','#164e63'], img:'https://static.vecteezy.com/system/resources/previews/065/985/431/non_2x/polished-turquoise-gemstone-gem-stone-isolated-on-transparent-background-png.png', desc:'Desert sky captured in stone.' },
+  { id:42, name:'Aquamarine',   rarity:'uncommon', odds:35,   sym:'◊',  c:['#bae6fd','#0ea5e9','#0c4a6e'], img:'', desc:'The color of shallow seas.' },
+  { id:43, name:'Citrine',      rarity:'uncommon', odds:35,   sym:'❖',  c:['#fef08a','#eab308','#713f12'], img:'', desc:'Bottled morning light.' },
+  { id:44, name:'Amethyst',     rarity:'uncommon', odds:40,   sym:'❂',  c:['#d8b4fe','#9333ea','#581c87'], img:'', desc:'Purple prayer of the earth.' },
+  { id:45, name:'Rose Quartz',  rarity:'uncommon', odds:40,   sym:'❀',  c:['#fecdd3','#f43f5e','#881337'], img:'', desc:'The mineral of gentle hearts.' },
+  { id:46, name:'Moonstone',    rarity:'uncommon', odds:45,   sym:'☾',  c:['#e0e7ff','#a5b4fc','#3730a3'], img:'', desc:'Lunar sheen in solid form.' },
+  { id:47, name:'Sunstone',     rarity:'uncommon', odds:45,   sym:'☀',  c:['#fed7aa','#f97316','#7c2d12'], img:'', desc:'A sunrise you can hold.' },
+  { id:48, name:'Bloodstone',   rarity:'uncommon', odds:50,   sym:'✥',  c:['#86efac','#15803d','#7f1d1d'], img:'', desc:'Green stone veined with courage.' },
+  { id:49, name:'Tiger Eye',    rarity:'uncommon', odds:50,   sym:'◉',  c:['#fde68a','#b45309','#451a03'], img:'', desc:'A stripe of watchful gold.' },
+  { id:50, name:'Obsidian',     rarity:'uncommon', odds:20,   sym:'◼',  c:['#1f2937','#000000','#000000'], img:'', desc:'Volcanic glass, sharp as regret.' },
+  { id:51, name:'Pyrite',       rarity:'uncommon', odds:25,   sym:'▣',  c:['#fde047','#ca8a04','#422006'], img:'', desc:'Fool\'s gold, truth of shine.' },
+  { id:52, name:'Rhodonite',    rarity:'uncommon', odds:35,   sym:'❦',  c:['#fda4af','#be123c','#4c0519'], img:'', desc:'Pink heart with black veins.' },
+
+  // RARE (18) — 1/75 to 1/250
+  { id:53, name:'Sapphire',     rarity:'rare', odds:75,    sym:'♦',  c:['#93c5fd','#2563eb','#1e3a8a'], img:'', desc:'The blue of deep ocean trenches.' },
+  { id:54, name:'Ruby',         rarity:'rare', odds:75,    sym:'♥',  c:['#fca5a5','#dc2626','#7f1d1d'], img:'', desc:'Blood of the earth, crystallized.' },
+  { id:55, name:'Emerald',      rarity:'rare', odds:80,    sym:'❖',  c:['#86efac','#16a34a','#14532d'], img:'', desc:'Green fire from Colombian depths.' },
+  { id:56, name:'Diamond',      rarity:'rare', odds:100,   sym:'◆',  c:['#f0f9ff','#bae6fd','#0369a1'], img:'', desc:'Carbon that learned patience.' },
+  { id:57, name:'Alexandrite',  rarity:'rare', odds:125,   sym:'◈',  c:['#d8b4fe','#65a30d','#365314'], img:'', desc:'Changes color with the light.' },
+  { id:58, name:'Tanzanite',    rarity:'rare', odds:125,   sym:'❂',  c:['#c4b5fd','#7c3aed','#4c1d95'], img:'', desc:'Violet found in one place on earth.' },
+  { id:59, name:'Paraiba',      rarity:'rare', odds:150,   sym:'✦',  c:['#67e8f9','#06b6d4','#155e75'], img:'', desc:'Electric blue from Brazilian soil.' },
+  { id:60, name:'Padparadscha', rarity:'rare', odds:150,   sym:'❀',  c:['#fda4af','#f97316','#7c2d12'], img:'', desc:'Lotus-colored sapphire, rare as dawn.' },
+  { id:61, name:'Spinel',       rarity:'rare', odds:175,   sym:'✧',  c:['#fca5a5','#be123c','#4c0519'], img:'', desc:'The gem kings mistook for ruby.' },
+  { id:62, name:'Benitoite',    rarity:'rare', odds:200,   sym:'✺',  c:['#bae6fd','#0284c7','#0c4a6e'], img:'', desc:'California\'s secret blue star.' },
+  { id:63, name:'Painite',      rarity:'rare', odds:200,   sym:'◉',  c:['#fdba74','#c2410c','#431407'], img:'', desc:'Once the rarest mineral on earth.' },
+  { id:64, name:'Jeremejevite', rarity:'rare', odds:225,   sym:'✵',  c:['#e0e7ff','#6366f1','#312e81'], img:'', desc:'Blue hexagons from Namibia.' },
+  { id:65, name:'Grandidierite',rarity:'rare', odds:250,   sym:'❋',  c:['#86efac','#0891b2','#164e63'], img:'', desc:'Green-blue mystery from Madagascar.' },
+  { id:66, name:'Red Beryl',    rarity:'rare', odds:100,   sym:'❖',  c:['#fca5a5','#dc2626','#7f1d1d'], img:'', desc:'Red emerald, 1 per 150,000.' },
+  { id:67, name:'Musgravite',   rarity:'rare', odds:150,   sym:'◍',  c:['#d8b4fe','#7c3aed','#4c1d95'], img:'', desc:'Gray-purple gem few have seen.' },
+  { id:68, name:'Taaffeite',    rarity:'rare', odds:175,   sym:'✤',  c:['#fbcfe8','#db2777','#831843'], img:'', desc:'Discovered by accident in Dublin.' },
+  { id:69, name:'Poudretteite', rarity:'rare', odds:200,   sym:'✥',  c:['#fecdd3','#f43f5e','#881337'], img:'', desc:'Pale pink from a Quebec mine.' },
+  { id:70, name:'Chambersite',  rarity:'rare', odds:225,   sym:'✦',  c:['#fde68a','#ca8a04','#422006'], img:'', desc:'Texas\'s transparent treasure.' },
+
+  // EPIC (12) — 1/500 to 1/2000
+  { id:71, name:'Void',         rarity:'epic', odds:500,   sym:'◼',  c:['#312e81','#1e1b4b','#000000'], img:'', desc:'The absence that stares back.' },
+  { id:72, name:'Nebula',       rarity:'epic', odds:600,   sym:'✦',  c:['#c4b5fd','#a78bfa','#6d28d9'], img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Translucent_Helix_Nebula.png/250px-Translucent_Helix_Nebula.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail', desc:'Stellar nursery in miniature.' },
+  { id:73, name:'Eclipse',      rarity:'epic', odds:750,   sym:'◐',  c:['#1f2937','#fbbf24','#78350f'], img:'', desc:'Sun and moon in perfect union.' },
+  { id:74, name:'Aurora',       rarity:'epic', odds:900,   sym:'✧',  c:['#86efac','#a78bfa','#22d3ee'], img:'', desc:'Dancing lights of the polar sky.' },
+  { id:75, name:'Tempest',      rarity:'epic', odds:1000,  sym:'⚡', c:['#94a3b8','#6366f1','#1e1b4b'], img:'', desc:'Storm given form and fury.' },
+  { id:76, name:'Mirage',       rarity:'epic', odds:1200,  sym:'◊',  c:['#fde68a','#f472b6','#7c3aed'], img:'', desc:'Real thing you cannot touch.' },
+  { id:77, name:'Phantom',      rarity:'epic', odds:1400,  sym:'👻', c:['#e5e7eb','#a78bfa','#4c1d95'], img:'', desc:'Presence without a body.' },
+  { id:78, name:'Wraith',       rarity:'epic', odds:1600,  sym:'☠',  c:['#6b7280','#1f2937','#000000'], img:'', desc:'Shadow that remembers being alive.' },
+  { id:79, name:'Seraph',       rarity:'epic', odds:1800,  sym:'✺',  c:['#fef3c7','#fbbf24','#b45309'], img:'', desc:'Six-winged flame of devotion.' },
+  { id:80, name:'Leviathan',    rarity:'epic', odds:2000,  sym:'🐉', c:['#0c4a6e','#0369a1','#1e3a8a'], img:'', desc:'Ancient one beneath the waves.' },
+  { id:81, name:'Chimera',      rarity:'epic', odds:750,   sym:'🦁', c:['#fbbf24','#dc2626','#7c2d12'], img:'', desc:'Three beasts woven into one.' },
+  { id:82, name:'Kraken',       rarity:'epic', odds:1200,  sym:'🐙', c:['#1e293b','#7c3aed','#4c1d95'], img:'', desc:'Arms that wrap around the world.' },
+
+  // LEGENDARY (9) — 1/5000 to 1/25000
+  { id:83, name:'Cosmos',       rarity:'legendary', odds:5000,   sym:'✦',  c:['#1e1b4b','#7c3aed','#fbbf24'], img:'', desc:'The universe, folded small.' },
+  { id:84, name:'Supernova',    rarity:'legendary', odds:7500,   sym:'✸',  c:['#fef3c7','#f97316','#7c2d12'], img:'', desc:'Star death, brightest moment.' },
+  { id:85, name:'Quasar',       rarity:'legendary', odds:10000,  sym:'✹',  c:['#e0e7ff','#a78bfa','#1e1b4b'], img:'', desc:'Beacon from the edge of time.' },
+  { id:86, name:'Pulsar',       rarity:'legendary', odds:12500,  sym:'✺',  c:['#cffafe','#06b6d4','#0c4a6e'], img:'', desc:'Lighthouse of the dead stars.' },
+  { id:87, name:'Black Hole',   rarity:'legendary', odds:15000,  sym:'●',  c:['#000000','#4c1d95','#fbbf24'], img:'', desc:'Where even light gives up.' },
+  { id:88, name:'Singularity',  rarity:'legendary', odds:17500,  sym:'◉',  c:['#1e1b4b','#a78bfa','#fef3c7'], img:'', desc:'All rules end here.' },
+  { id:89, name:'Event Horizon',rarity:'legendary', odds:20000,  sym:'◍',  c:['#000000','#6d28d9','#fbbf24'], img:'', desc:'The last border of return.' },
+  { id:90, name:'Big Bang',     rarity:'legendary', odds:22500,  sym:'✺',  c:['#fef3c7','#f97316','#7c3aed'], img:'', desc:'The first moment, still echoing.' },
+  { id:91, name:'Multiverse',   rarity:'legendary', odds:25000,  sym:'❋',  c:['#c4b5fd','#f472b6','#22d3ee'], img:'', desc:'Every choice, every world.' },
+
+  // MYTHICAL (5) — 1/50000 to 1/250000
+  { id:92, name:'Genesis',      rarity:'mythical', odds:50000,   sym:'✦',  c:['#fef3c7','#fbbf24','#7c3aed'], img:'', desc:'The first breath of creation.' },
+  { id:93, name:'Eternity',     rarity:'mythical', odds:100000,  sym:'∞',  c:['#e0e7ff','#a78bfa','#1e1b4b'], img:'', desc:'Time folded into a loop.' },
+  { id:94, name:'Infinity',     rarity:'mythical', odds:150000,  sym:'♾',  c:['#cffafe','#06b6d4','#4c1d95'], img:'', desc:'Beyond every boundary.' },
+  { id:95, name:'Omniverse',    rarity:'mythical', odds:200000,  sym:'❂',  c:['#fbcfe8','#a78bfa','#22d3ee'], img:'', desc:'All that is, was, and could be.' },
+  { id:96, name:'Apotheosis',   rarity:'mythical', odds:250000,  sym:'✺',  c:['#fef3c7','#fbbf24','#ffffff'], img:'', desc:'Mortal becoming divine.' },
+
+  // DIVINE (2) — 1/500000 to 1/2000000
+  { id:97, name:'The Absolute', rarity:'divine', odds:500000,   sym:'◉',  c:['#ffffff','#fbbf24','#7c3aed'], img:'', desc:'The unchanging ground of being.' },
+  { id:98, name:'The Unwritten',rarity:'divine', odds:2000000,  sym:'✦',  c:['#f0f9ff','#fef3c7','#a78bfa'], img:'', desc:'A story not yet told by any god.' },
+
+  // CELESTIAL (1) — 1/10000000
+  { id:99, name:'Aetheria Prime',rarity:'celestial', odds:10000000, sym:'✹', c:['#ffffff','#fbbf24','#a78bfa'], img:'', desc:'The heart of the aether itself.' },
+
+  // TRANSCENDENT (1) — 1/100000000
+  { id:100,name:'??? The Unnamed ???',rarity:'transcendent', odds:100000000, sym:'✦', c:['#ffffff','#fbbf24','#ffffff'], img:'', desc:'Beyond name. Beyond form. Beyond roll.' },
+];
+
+// ---------- ACHIEVEMENTS ----------
+const ACHIEVEMENTS = [
+  { id:'first',    name:'First Steps',      desc:'Roll your first aura',        icon:'🎲', check:s=>s.totalRolls>=1 },
+  { id:'hundred',  name:'Century',          desc:'Reach 100 rolls',             icon:'💯', check:s=>s.totalRolls>=100 },
+  { id:'thousand', name:'Dedicated Seeker', desc:'Reach 1,000 rolls',           icon:'🎯', check:s=>s.totalRolls>=1000 },
+  { id:'tenk',     name:'Obsessed',         desc:'Reach 10,000 rolls',          icon:'🔥', check:s=>s.totalRolls>=10000 },
+  { id:'collector',name:'Collector',        desc:'Discover 10 unique auras',    icon:'📚', check:s=>s.discovered.size>=10 },
+  { id:'hunter',   name:'Aura Hunter',      desc:'Discover 25 unique auras',    icon:'🏹', check:s=>s.discovered.size>=25 },
+  { id:'master',   name:'Aura Master',      desc:'Discover 50 unique auras',    icon:'👑', check:s=>s.discovered.size>=50 },
+  { id:'rare',     name:'Rare Find',        desc:'Roll a Rare aura',            icon:'💎', check:s=>s.bestRarityOrder>=2 },
+  { id:'epic',     name:'Epic Moment',      desc:'Roll an Epic aura',           icon:'⚡', check:s=>s.bestRarityOrder>=3 },
+  { id:'legendary',name:'Legendary!',       desc:'Roll a Legendary aura',       icon:'🌟', check:s=>s.bestRarityOrder>=4 },
+  { id:'mythical', name:'Mythical!',        desc:'Roll a Mythical aura',        icon:'🔮', check:s=>s.bestRarityOrder>=5 },
+  { id:'divine',   name:'Divine!',          desc:'Roll a Divine aura',          icon:'✨', check:s=>s.bestRarityOrder>=6 },
+  { id:'celestial',name:'Celestial!',       desc:'Roll a Celestial aura',       icon:'🌠', check:s=>s.bestRarityOrder>=7 },
+  { id:'transcendent',name:'Transcendent!', desc:'Roll the Transcendent aura',  icon:'💫', check:s=>s.bestRarityOrder>=8 },
+  { id:'lucky',    name:'Fortune\'s Favor', desc:'Luck index above 1.2x',       icon:'🍀', check:s=>calcLuck(s)>=1.2 },
+  { id:'complete', name:'Completionist',    desc:'Discover all 100 auras',      icon:'🏆', check:s=>s.discovered.size>=100 },
+];
+
+// ---------- STATE ----------
+const DEFAULT_STATE = {
+  totalRolls: 0,
+  discovered: {}, // id -> count
+  counts: {},     // id -> count
+  lastRolled: {}, // id -> timestamp
+  favorites: [],
+  equipped: null,
+  bestAuraId: null,
+  achievements: [],
+  lastDaily: 0,
+  settings: {
+    volume: 70,
+    rollSnd: true,
+    revealSnd: true,
+    muted: false,
+    speed: 3,
+    autoDelay: 3,
+    autoStop: true,
+    particles: true,
+    flash: true,
+  },
+};
+
+let state = loadState();
+
+function loadState(){
+  const makeFresh = () => {
+    const s = structuredClone(DEFAULT_STATE);
+    s.discovered = new Map();
+    s.counts = new Map();
+    s.lastRolled = new Map();
+    return s;
+  };
+  try{
+    const raw = localStorage.getItem('aetheria_v1');
+    if(!raw) return makeFresh();
+    const p = JSON.parse(raw);
+    const s = structuredClone(DEFAULT_STATE);
+    s.discovered = new Map(Object.entries(p.discovered||{}).map(([k,v])=>[+k,v]));
+    s.counts   = new Map(Object.entries(p.counts||{}).map(([k,v])=>[+k,v]));
+    s.lastRolled = new Map(Object.entries(p.lastRolled||{}).map(([k,v])=>[+k,v]));
+    s.settings = Object.assign(structuredClone(DEFAULT_STATE.settings), p.settings||{});
+    // Copy scalar fields (totalRolls, favorites, equipped, bestAuraId, achievements, lastDaily)
+    ['totalRolls','favorites','equipped','bestAuraId','achievements','lastDaily'].forEach(k=>{
+      if(k in p) s[k] = p[k];
+    });
+    return s;
+  }catch(e){
+    console.warn('loadState failed, starting fresh:', e);
+    return makeFresh();
+  }
+}
+
+function saveState(){
+  try{
+    const s = {
+      ...state,
+      discovered: Object.fromEntries(state.discovered),
+      counts: Object.fromEntries(state.counts),
+      lastRolled: Object.fromEntries(state.lastRolled),
+    };
+    localStorage.setItem('aetheria_v1', JSON.stringify(s));
+  }catch(e){}
+}
+
+// ---------- ROLLING LOGIC ----------
+// Weighted random: each aura weight = 1/odds
+const totalWeight = AURAS.reduce((s,a)=>s + 1/a.odds, 0);
+
+function rollAura(){
+  let r = Math.random() * totalWeight;
+  for(const a of AURAS){
+    r -= 1/a.odds;
+    if(r <= 0) return a;
+  }
+  return AURAS[0];
+}
+
+function rollRandom(){
+  // For rolling animation: pick random weighted aura
+  return AURAS[Math.floor(Math.random()*AURAS.length)];
+}
+
+// ---------- AUDIO ----------
+let audioCtx = null;
+function initAudio(){
+  if(audioCtx) return;
+  try{
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }catch(e){}
+}
+function getMasterGain(){
+  if(!audioCtx) return 0;
+  if(state.settings.muted) return 0;
+  return state.settings.volume/100;
+}
+
+function playRollSound(){
+  if(!audioCtx || !state.settings.rollSnd) return;
+  const master = getMasterGain();
+  if(master<=0) return;
+  const now = audioCtx.currentTime;
+  const dur = 0.3 + state.settings.speed*0.15;
+
+  // Whoosh: filtered noise sweep
+  const bufSize = audioCtx.sampleRate * dur;
+  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<bufSize;i++){
+    data[i] = (Math.random()*2-1) * (1 - i/bufSize);
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 2;
+  filter.frequency.setValueAtTime(400, now);
+  filter.frequency.exponentialRampToValueAtTime(2000, now+dur*0.5);
+  filter.frequency.exponentialRampToValueAtTime(600, now+dur);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(0.15*master, now+0.05);
+  g.gain.linearRampToValueAtTime(0.08*master, now+dur*0.7);
+  g.gain.linearRampToValueAtTime(0, now+dur);
+  src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+  src.start(now);
+}
+
+function playRevealSound(rarity){
+  if(!audioCtx || !state.settings.revealSnd) return;
+  const master = getMasterGain();
+  if(master<=0) return;
+  const now = audioCtx.currentTime;
+  const order = RARITIES[rarity].order;
+  const baseFreqs = [
+    [440,554],          // common
+    [523,659,784],      // uncommon
+    [523,659,784,1047], // rare
+    [523,659,784,988,1319], // epic
+    [523,659,784,988,1319,1568], // legendary
+    [523,659,784,988,1319,1568,1976], // mythical
+    [523,659,784,988,1319,1568,1976,2637], // divine
+    [523,659,784,988,1319,1568,1976,2637,3136], // celestial
+    [523,659,784,988,1319,1568,1976,2637,3136,3951], // transcendent
+  ];
+  const freqs = baseFreqs[Math.min(order, baseFreqs.length-1)];
+  const vol = 0.08 + order*0.02;
+  freqs.forEach((f,i)=>{
+    const o = audioCtx.createOscillator();
+    o.type = order>=5 ? 'sine' : (order>=3 ? 'triangle' : 'sine');
+    o.frequency.value = f;
+    const g = audioCtx.createGain();
+    const start = now + i*0.04;
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(vol*master, start+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, start+0.8+order*0.15);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(start); o.stop(start+1+order*0.2);
+  });
+  // Shimmer for high rarity
+  if(order>=4){
+    const bufSize = audioCtx.sampleRate * 1.5;
+    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1) * Math.pow(1-i/bufSize, 2);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const f = audioCtx.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.value = 4000;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.05*master, now+0.1);
+    g.gain.exponentialRampToValueAtTime(0.001, now+1.5);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(now);
+  }
+}
+
+function playClickSound(){
+  if(!audioCtx) return;
+  const master = getMasterGain();
+  if(master<=0) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator();
+  o.type='sine'; o.frequency.value=800;
+  o.frequency.exponentialRampToValueAtTime(400, now+0.08);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.1*master, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now+0.1);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now+0.11);
+}
+
+function playEquipSound(){
+  if(!audioCtx) return;
+  const master = getMasterGain();
+  if(master<=0) return;
+  const now = audioCtx.currentTime;
+  [523, 784, 1047].forEach((f,i)=>{
+    const o = audioCtx.createOscillator();
+    o.type='triangle'; o.frequency.value=f;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, now+i*0.06);
+    g.gain.linearRampToValueAtTime(0.12*master, now+i*0.06+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now+i*0.06+0.4);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now+i*0.06); o.stop(now+i*0.06+0.41);
+  });
+}
+
+// ---------- DOM ----------
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// ---------- ROLLING ----------
+let isRolling = false;
+let autoRollTimer = null;
+let currentAura = null;
+let particleTimer = null;
+
+const rollBtn = $('#rollBtn');
+const fastBtn = $('#fastBtn');
+const autoBtn = $('#autoBtn');
+const turboBtn = $('#turboBtn');
+
+let fastMode = false;
+let turboMode = false;
+
+function getRollDuration(){
+  if(turboMode) return 200;
+  if(fastMode) return 600;
+  const speeds = [1800, 1200, 800, 500, 300];
+  return speeds[state.settings.speed-1] || 800;
+}
+
+async function doRoll(){
+  if(isRolling) return;
+  isRolling = true;
+  try{
+    initAudio();
+    if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+
+    rollBtn.classList.add('rolling');
+    $('#auraDisplay').classList.add('rolling');
+    playRollSound();
+
+    const duration = getRollDuration();
+    const flickerInterval = setInterval(()=>{
+      const a = rollRandom();
+      setAuraVisual(a, true);
+    }, 60);
+
+    await wait(duration);
+    clearInterval(flickerInterval);
+
+    const aura = rollAura();
+    currentAura = aura;
+    state.totalRolls++;
+    state.discovered.set(aura.id, (state.discovered.get(aura.id)||0)+1);
+    state.counts.set(aura.id, (state.counts.get(aura.id)||0)+1);
+    state.lastRolled.set(aura.id, Date.now());
+
+    const order = RARITIES[aura.rarity].order;
+    if(!state.bestAuraId){
+      state.bestAuraId = aura.id;
+    } else {
+      const bestAura = AURAS.find(a=>a.id===state.bestAuraId);
+      const bestOrder = RARITIES[bestAura.rarity].order;
+      if(order > bestOrder) state.bestAuraId = aura.id;
+      else if(order === bestOrder && aura.odds > bestAura.odds) state.bestAuraId = aura.id;
+    }
+
+    rollBtn.classList.remove('rolling');
+    $('#auraDisplay').classList.remove('rolling');
+    await revealAura(aura);
+
+    checkAchievements();
+    updateHeader();
+    saveState();
+if(autoRolling){
+  const shouldStop = state.settings.autoStop && order >= 2;
+  if(shouldStop){
+    stopAutoRoll();
+    showToast(`Auto-roll stopped: ${RARITIES[aura.rarity].label} ${aura.name}`, 'rare');
+  } else {
+    const delay = turboMode ? 100 : (fastMode ? 300 : state.settings.autoDelay*1000);
+    autoRollTimer = setTimeout(doRoll, delay);
+  }
+}
+    if(autoRollTimer){
+      const shouldStop = state.settings.autoStop && order >= 2;
+      if(shouldStop){
+        stopAutoRoll();
+        showToast(`Auto-roll stopped: ${RARITIES[aura.rarity].label} ${aura.name}`, 'rare');
+      } else {
+        const delay = turboMode ? 100 : (fastMode ? 300 : state.settings.autoDelay*1000);
+        autoRollTimer = setTimeout(doRoll, delay);
+      }
+    }
+  }catch(err){
+    console.error('Roll error:', err);
+    rollBtn.classList.remove('rolling');
+    $('#auraDisplay').classList.remove('rolling');
+    showToast('Something went wrong — please try again');
+  }finally{
+    isRolling = false;
+  }
+}
+
+async function revealAura(aura){
+  const order = RARITIES[aura.rarity].order;
+  const display = $('#auraDisplay');
+
+  // Remove old reveal classes
+  display.className = 'aura-display';
+  void display.offsetWidth;
+
+  // Flash for epic+
+  if(order >= 3 && state.settings.flash){
+    $('#flash').classList.add('active');
+    setTimeout(()=>$('#flash').classList.remove('active'), 800);
+  }
+
+  // Set visual
+  setAuraVisual(aura, false);
+
+  // Add reveal class
+  display.classList.add(`reveal-${aura.rarity}`);
+
+  // Sound
+  playRevealSound(aura.rarity);
+
+  // Particles burst for epic+
+  if(order >= 3 && state.settings.particles){
+    burstParticles(aura, 20 + order*10);
+  }
+
+  // Announcement for legendary+
+  if(order >= 4){
+    showAnnouncement(aura);
+  }
+
+  // Update info
+  $('#auraName').textContent = aura.name;
+  $('#auraName').style.background = `linear-gradient(180deg, ${aura.c[0]}, ${aura.c[1]})`;
+  $('#auraName').style.webkitBackgroundClip = 'text';
+  $('#auraName').style.backgroundClip = 'text';
+  $('#auraName').style.color = 'transparent';
+
+  $('#auraRarity').textContent = RARITIES[aura.rarity].label;
+  $('#auraRarity').style.color = RARITIES[aura.rarity].color;
+
+  $('#auraOdds').textContent = `1 in ${aura.odds.toLocaleString()}`;
+  $('#auraDesc').textContent = aura.desc;
+
+  // Start ambient particles
+  startAmbientParticles(aura);
+}
+
+function setAuraVisual(aura, flickering){
+  const orb = $('#auraOrb');
+  const glow = $('#auraGlow');
+
+  orb.style.color = aura.c[1];
+  orb.style.background = `radial-gradient(circle at 30% 30%, ${aura.c[0]}, ${aura.c[1]} 60%, ${aura.c[2]})`;
+  orb.style.boxShadow = `0 0 60px ${aura.c[1]}80, inset 0 0 40px ${aura.c[0]}60`;
+
+  // Render symbol (image or text)
+  renderSymbol(orb, aura, '120px');
+
+  glow.style.background = `radial-gradient(circle, ${aura.c[1]}60, transparent 70%)`;
+}
+function burstParticles(aura, count){
+  const container = $('#auraParticles');
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.color = aura.c[Math.floor(Math.random()*aura.c.length)];
+    p.style.background = p.style.color;
+    p.style.boxShadow = `0 0 8px ${p.style.color}`;
+    const angle = (i/count) * Math.PI * 2 + Math.random()*0.3;
+    const dist = 100 + Math.random()*150;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    const size = 2 + Math.random()*4;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.left = '50%';
+    p.style.top = '50%';
+    container.appendChild(p);
+    p.animate([
+      { transform:'translate(-50%,-50%) scale(0)', opacity:1 },
+      { transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)`, opacity:1, offset:0.3 },
+      { transform:`translate(calc(-50% + ${dx*1.3}px), calc(-50% + ${dy*1.3}px)) scale(0)`, opacity:0 }
+    ], { duration: 1000+Math.random()*500, easing:'cubic-bezier(.2,.9,.3,1)' });
+    setTimeout(()=>p.remove(), 1500);
+  }
+}
+
+function startAmbientParticles(aura){
+  if(particleTimer) clearInterval(particleTimer);
+  if(!state.settings.particles) return;
+  const container = $('#auraParticles');
+  particleTimer = setInterval(()=>{
+    if(!currentAura || currentAura.id !== aura.id) return;
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.color = aura.c[Math.floor(Math.random()*aura.c.length)];
+    p.style.background = p.style.color;
+    p.style.boxShadow = `0 0 6px ${p.style.color}`;
+    const size = 2 + Math.random()*3;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    const startX = 50 + (Math.random()*60-30);
+    const startY = 50 + (Math.random()*60-30);
+    p.style.left = startX+'%';
+    p.style.top = startY+'%';
+    container.appendChild(p);
+    const dx = (Math.random()*80-40);
+    const dy = -50 - Math.random()*50;
+    p.animate([
+      { transform:'translate(-50%,-50%) scale(0)', opacity:0 },
+      { transform:'translate(-50%,-50%) scale(1)', opacity:.8, offset:0.2 },
+      { transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0)`, opacity:0 }
+    ], { duration: 2000+Math.random()*1000, easing:'ease-out' });
+    setTimeout(()=>p.remove(), 3000);
+  }, 200);
+}
+
+function showAnnouncement(aura){
+  const ann = $('#announcement');
+  const order = RARITIES[aura.rarity].order;
+  const labels = {
+    4:'LEGENDARY DISCOVERY',
+    5:'MYTHICAL DISCOVERY',
+    6:'DIVINE DISCOVERY',
+    7:'CELESTIAL DISCOVERY',
+    8:'TRANSCENDENT DISCOVERY',
+  };
+  $('#annLabel').textContent = labels[order] || 'RARE DISCOVERY';
+  $('#annTitle').textContent = `${aura.name} — 1 in ${aura.odds.toLocaleString()}`;
+  ann.classList.add('show');
+  setTimeout(()=>ann.classList.remove('show'), 4000);
+}
+
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+let autoRolling = false;
+
+function startAutoRoll(){
+  if(autoRolling) return;
+  autoRolling = true;
+  autoBtn.classList.add('active');
+  doRoll();
+}
+
+function stopAutoRoll(){
+  autoRolling = false;
+  if(autoRollTimer){
+    clearTimeout(autoRollTimer);
+    autoRollTimer = null;
+  }
+  autoBtn.classList.remove('active');
+}
+
+function toggleAutoRoll(){
+  if(autoRolling) stopAutoRoll();
+  else startAutoRoll();
+}
+
+// ---------- INVENTORY ----------
+let currentFilter = 'all';
+let currentSearch = '';
+
+function renderInventory(){
+  const grid = $('#invGrid');
+  grid.innerHTML = '';
+
+  const rarityOrder = Object.keys(RARITIES).sort((a,b)=>RARITIES[b].order - RARITIES[a].order);
+
+  let auras = [...AURAS];
+
+  // Sort by rarity (rarest first)
+  auras.sort((a,b)=>{
+    const oa = RARITIES[a.rarity].order;
+    const ob = RARITIES[b.rarity].order;
+    if(ob !== oa) return ob - oa;
+    return b.odds - a.odds;
+  });
+
+  // Filter
+  if(currentFilter === 'discovered'){
+    auras = auras.filter(a=>state.discovered.has(a.id));
+  } else if(currentFilter === 'undiscovered'){
+    auras = auras.filter(a=>!state.discovered.has(a.id));
+  } else if(currentFilter === 'favorites'){
+    auras = auras.filter(a=>state.favorites.includes(a.id));
+  }
+
+  if(currentSearch){
+    const q = currentSearch.toLowerCase();
+    auras = auras.filter(a=>a.name.toLowerCase().includes(q) || RARITIES[a.rarity].label.toLowerCase().includes(q));
+  }
+
+  auras.forEach(aura=>{
+    const card = document.createElement('div');
+    const discovered = state.discovered.has(aura.id);
+    card.className = 'aura-card' + (discovered?' discovered':' undiscovered') +
+                     (state.equipped===aura.id?' equipped':'') +
+                     (state.favorites.includes(aura.id)?' favorited':'');
+    card.style.color = discovered ? aura.c[1] : '#555';
+    card.innerHTML = `
+      <div class="sym" data-aura-id="${aura.id}"></div>
+      <div class="nm">${discovered?aura.name:'???'}</div>
+      <div class="rt" style="color:${RARITIES[aura.rarity].color}">${RARITIES[aura.rarity].label}</div>
+      ${discovered?`<div class="cnt">×${state.counts.get(aura.id)||1}</div>`:''}
+    `;
+    card.addEventListener('click', ()=>openAuraModal(aura));
+    grid.appendChild(card);
+    const symEl = card.querySelector('.sym');
+if(discovered){
+  renderSymbol(symEl, aura, '40px');
+} else {
+  renderSymbol(symEl, aura, '40px');
+  // Apply silhouette effect to whatever was rendered
+  symEl.style.filter = 'grayscale(1) brightness(.3)';
+}
+  });
+
+  $('#invCount').textContent = `${state.discovered.size}/100`;
+}
+
+function openAuraModal(aura){
+  const discovered = state.discovered.has(aura.id);
+  const modal = $('#modalOverlay');
+
+  // Set orb
+  const orb = $('#modalOrb');
+  orb.style.background = discovered
+    ? `radial-gradient(circle at 30% 30%, ${aura.c[0]}, ${aura.c[1]} 60%, ${aura.c[2]})`
+    : 'radial-gradient(circle at 30% 30%, #333, #111)';
+  orb.style.boxShadow = discovered ? `0 0 40px ${aura.c[1]}80` : 'none';
+  orb.style.color = discovered ? aura.c[1] : '#555';
+
+const modalSym = $('#modalSymbol');
+modalSym.style.color = discovered ? aura.c[0] : '#555';
+if(discovered){
+  renderSymbol(modalSym, aura, '80px');
+} else {
+  renderSymbol(modalSym, aura, '80px');
+  modalSym.style.filter = 'grayscale(1) brightness(.3)';
+}
+
+  $('#modalName').textContent = discovered ? aura.name : '???';
+  $('#modalName').style.background = discovered
+    ? `linear-gradient(180deg, ${aura.c[0]}, ${aura.c[1]})`
+    : 'linear-gradient(180deg, #666, #333)';
+  $('#modalName').style.webkitBackgroundClip = 'text';
+  $('#modalName').style.backgroundClip = 'text';
+  $('#modalName').style.color = 'transparent';
+
+  const rar = $('#modalRarity');
+  rar.textContent = RARITIES[aura.rarity].label;
+  rar.style.color = RARITIES[aura.rarity].color;
+
+  $('#modalOdds').textContent = discovered ? `1 in ${aura.odds.toLocaleString()}` : 'Not yet discovered';
+  $('#modalDesc').textContent = discovered ? aura.desc : 'Roll to reveal this aura\'s story.';
+
+  const count = state.counts.get(aura.id) || 0;
+  const last = state.lastRolled.get(aura.id);
+  $('#modalCount').textContent = count;
+  $('#modalLast').textContent = last ? timeAgo(last) : '—';
+
+  const favBtn = $('#modalFav');
+  const isFav = state.favorites.includes(aura.id);
+  favBtn.textContent = isFav ? '★ Favorited' : '☆ Favorite';
+  favBtn.classList.toggle('active', isFav);
+  favBtn.onclick = ()=>{
+    if(isFav){
+      state.favorites = state.favorites.filter(id=>id!==aura.id);
+    } else {
+      state.favorites.push(aura.id);
+    }
+    saveState();
+    openAuraModal(aura);
+    renderInventory();
+    playClickSound();
+  };
+
+  const equipBtn = $('#modalEquip');
+  if(!discovered){
+    equipBtn.disabled = true;
+    equipBtn.textContent = 'Undiscovered';
+    equipBtn.style.opacity = '.5';
+    equipBtn.onclick = null;
+  } else {
+    equipBtn.disabled = false;
+    equipBtn.style.opacity = '1';
+    const isEq = state.equipped === aura.id;
+    equipBtn.textContent = isEq ? '✓ Equipped' : 'Equip';
+    equipBtn.classList.toggle('active', isEq);
+    equipBtn.onclick = ()=>{
+      if(state.equipped === aura.id){
+        state.equipped = null;
+        showToast('Aura unequipped');
+      } else {
+        state.equipped = aura.id;
+        playEquipSound();
+        showToast(`Equipped: ${aura.name}`, 'success');
+      }
+      saveState();
+      openAuraModal(aura);
+      renderInventory();
+    };
+  }
+
+  modal.classList.add('show');
+}
+// Renders either an image or text symbol into a container
+function renderSymbol(container, aura, size='120px'){
+  container.innerHTML = '';
+  if(aura.img){
+    const img = document.createElement('img');
+    img.src = aura.img;
+    img.alt = aura.name;
+    img.draggable = false;
+    img.style.cssText = `
+      width:${size};height:${size};
+      object-fit:contain;
+      filter:drop-shadow(0 0 20px currentColor);
+      pointer-events:none;
+      transition:all .3s;
+    `;
+    img.onerror = ()=>{
+      // Fallback to text symbol if image fails to load
+      container.innerHTML = '';
+      const span = document.createElement('span');
+      span.className = 'symbol';
+      span.textContent = aura.sym || '?';
+      span.style.cssText = `font-size:${size};filter:drop-shadow(0 0 20px currentColor);z-index:3;`;
+      container.appendChild(span);
+    };
+    container.appendChild(img);
+  } else {
+    const span = document.createElement('span');
+    span.className = 'symbol';
+    span.textContent = aura.sym;
+    span.style.cssText = `font-size:${size};filter:drop-shadow(0 0 20px currentColor);z-index:3;transition:all .3s;`;
+    container.appendChild(span);
+  }
+}
+function timeAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<60) return s+'s ago';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+// ---------- STATS ----------
+function calcLuck(s){
+  if(!s || s.totalRolls === 0) return 1;
+  let expected = 0;
+  for(const [id, count] of s.counts){
+    const aura = AURAS.find(a=>a.id===+id);
+    if(aura) expected += count;
+  }
+  // Luck = actual discoveries / expected discoveries
+  // Expected unique in N rolls ≈ sum(1 - (1-1/odds)^N)
+  let expectedUnique = 0;
+  for(const a of AURAS){
+    expectedUnique += 1 - Math.pow(1 - 1/a.odds, s.totalRolls);
+  }
+  return expectedUnique > 0 ? s.discovered.size / expectedUnique : 1;
+}
+
+function renderStats(){
+  $('#stTotalRolls').textContent = state.totalRolls.toLocaleString();
+  $('#stDiscovered').textContent = `${state.discovered.size}/100`;
+  const pct = (state.discovered.size/100*100).toFixed(1);
+  $('#stPct').textContent = `${pct}% complete`;
+
+  if(state.bestAuraId){
+    const best = AURAS.find(a=>a.id===state.bestAuraId);
+    $('#stRarest').textContent = best.name;
+    $('#stRarest').style.background = `linear-gradient(180deg, ${best.c[0]}, ${best.c[1]})`;
+    $('#stRarest').style.webkitBackgroundClip = 'text';
+    $('#stRarest').style.backgroundClip = 'text';
+    $('#stRarest').style.color = 'transparent';
+    $('#stRarestOdds').textContent = `1 in ${best.odds.toLocaleString()}`;
+  } else {
+    $('#stRarest').textContent = '—';
+    $('#stRarestOdds').textContent = '';
+  }
+
+  const luck = calcLuck(state);
+  $('#stLuck').textContent = luck.toFixed(2)+'x';
+  $('#stLuck').style.color = luck>=1.1 ? 'var(--success)' : luck<0.9 ? 'var(--danger)' : 'var(--text)';
+
+  $('#progFill').style.width = pct+'%';
+  $('#progLabel').textContent = `${state.discovered.size} / 100 auras`;
+  $('#progPct').textContent = pct+'%';
+
+  renderAchievements();
+}
+
+function renderAchievements(){
+  const list = $('#achList');
+  list.innerHTML = '';
+  ACHIEVEMENTS.forEach(ach=>{
+    const unlocked = state.achievements.includes(ach.id);
+    const el = document.createElement('div');
+    el.className = 'achievement' + (unlocked?' unlocked':'');
+    el.innerHTML = `
+      <div class="icon">${ach.icon}</div>
+      <div class="info">
+        <div class="name">${ach.name}</div>
+        <div class="desc">${ach.desc}</div>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+}
+
+function checkAchievements(){
+  let newUnlocks = [];
+  ACHIEVEMENTS.forEach(ach=>{
+    if(!state.achievements.includes(ach.id) && ach.check(state)){
+      state.achievements.push(ach.id);
+      newUnlocks.push(ach);
+    }
+  });
+  if(newUnlocks.length){
+    saveState();
+    newUnlocks.forEach((ach,i)=>{
+      setTimeout(()=>{
+        showToast(`🏆 Achievement: ${ach.name}`, 'success');
+      }, i*500);
+    });
+  }
+}
+
+// ---------- UI ----------
+function updateHeader(){
+  $('#hdrRolls').textContent = state.totalRolls.toLocaleString();
+  $('#hdrFound').textContent = state.discovered.size;
+}
+
+function switchScreen(name){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $(`#screen-${name}`).classList.add('active');
+  $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.screen===name));
+  if(name==='inventory') renderInventory();
+  if(name==='stats') renderStats();
+  playClickSound();
+}
+
+function showToast(msg, type=''){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ---------- SETTINGS ----------
+function setupSettings(){
+  const s = state.settings;
+
+  const bindRange = (id, key, fmt, onChange)=>{
+    const el = $(id);
+    const val = $(id+'Val');
+    el.value = s[key];
+    val.textContent = fmt(s[key]);
+    el.addEventListener('input', e=>{
+      s[key] = +e.target.value;
+      val.textContent = fmt(s[key]);
+      if(onChange) onChange(s[key]);
+      saveState();
+    });
+  };
+
+  bindRange('#setVol', 'volume', v=>v+'%');
+  bindRange('#setSpeed', 'speed', v=>['Very Slow','Slow','Normal','Fast','Turbo'][v-1]);
+  bindRange('#setAutoDelay', 'autoDelay', v=>v.toFixed(1)+'s');
+
+  const bindToggle = (id, key)=>{
+    const el = $(id);
+    if(s[key]) el.classList.add('on'); else el.classList.remove('on');
+    el.addEventListener('click', ()=>{
+      s[key] = !s[key];
+      el.classList.toggle('on', s[key]);
+      saveState();
+      playClickSound();
+    });
+  };
+
+  bindToggle('#setRollSnd', 'rollSnd');
+  bindToggle('#setRevealSnd', 'revealSnd');
+  bindToggle('#setMute', 'muted');
+  bindToggle('#setAutoStop', 'autoStop');
+  bindToggle('#setParticles', 'particles');
+  bindToggle('#setFlash', 'flash');
+
+  $('#resetBtn').addEventListener('click', ()=>{
+    if(confirm('Reset ALL progress? This cannot be undone.')){
+      localStorage.removeItem('aetheria_v1');
+      location.reload();
+    }
+  });
+}
+
+// ---------- DAILY REWARD ----------
+function checkDaily(){
+  const now = Date.now();
+  const last = state.lastDaily || 0;
+  const day = 24*60*60*1000;
+  if(now - last > day){
+    const reward = 50 + Math.floor(Math.random()*50);
+    $('#dailyReward').textContent = `+${reward} Rolls`;
+    $('#dailyModal').classList.add('show');
+    $('#dailyBtn').onclick = ()=>{
+      state.lastDaily = now;
+      state.totalRolls += reward;
+      saveState();
+      updateHeader();
+      $('#dailyModal').classList.remove('show');
+      showToast(`Claimed ${reward} free rolls!`, 'success');
+      playClickSound();
+    };
+  }
+}
+
+// ---------- INIT ----------
+function init(){
+  // Nav
+  $$('.nav-btn').forEach(b=>{
+    b.addEventListener('click', ()=>switchScreen(b.dataset.screen));
+  });
+
+  // Roll button
+  rollBtn.addEventListener('click', ()=>{
+    initAudio();
+    if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+    doRoll();
+  });
+
+  // Roll options
+  fastBtn.addEventListener('click', ()=>{
+    fastMode = !fastMode;
+    if(fastMode) turboMode = false;
+    fastBtn.classList.toggle('active', fastMode);
+    turboBtn.classList.toggle('active', turboMode);
+    playClickSound();
+  });
+  turboBtn.addEventListener('click', ()=>{
+    turboMode = !turboMode;
+    if(turboMode) fastMode = false;
+    turboBtn.classList.toggle('active', turboMode);
+    fastBtn.classList.toggle('active', fastMode);
+    playClickSound();
+  });
+  autoBtn.addEventListener('click', ()=>{
+    initAudio();
+    if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+    toggleAutoRoll();
+    playClickSound();
+  });
+
+  // Inventory filters
+  $$('.filter-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      $$('.filter-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      currentFilter = b.dataset.filter;
+      renderInventory();
+      playClickSound();
+    });
+  });
+
+  // Search
+  $('#searchBox').addEventListener('input', e=>{
+    currentSearch = e.target.value;
+    renderInventory();
+  });
+
+  // Modal
+  $('#modalClose').addEventListener('click', ()=>{
+    $('#modalOverlay').classList.remove('show');
+    playClickSound();
+  });
+  $('#modalOverlay').addEventListener('click', e=>{
+    if(e.target.id === 'modalOverlay'){
+      $('#modalOverlay').classList.remove('show');
+    }
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', e=>{
+    if(e.target.tagName === 'INPUT') return;
+    if(e.code === 'Space'){
+      e.preventDefault();
+      if($('#screen-roll').classList.contains('active')){
+        initAudio();
+        if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+        doRoll();
+      }
+    }
+    if(e.key === 'Escape'){
+      $('#modalOverlay').classList.remove('show');
+    }
+  });
+
+  setupSettings();
+  updateHeader();
+
+  // Set initial aura display
+  const initAura = AURAS[0];
+  setAuraVisual(initAura, false);
+  startAmbientParticles(initAura);
+
+  // Daily
+  setTimeout(checkDaily, 500);
+
+  // Initial render
+  renderInventory();
+  renderStats();
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
