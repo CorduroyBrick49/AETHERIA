@@ -948,6 +948,103 @@
     80%{opacity:1;transform:translate(-50%,-80%) scale(1);}
     100%{opacity:0;transform:translate(-50%,-120%) scale(.8);}
   }
+    /* Cutscene Overlay */
+  .cutscene{
+    position:fixed;inset:0;
+    background:radial-gradient(circle at 50% 50%, rgba(0,0,0,.95), rgba(0,0,0,1));
+    z-index:1000;
+    display:none;
+    align-items:center;justify-content:center;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .cutscene.active{display:flex;animation:cutsceneFadeIn .5s ease-out;}
+  
+  @keyframes cutsceneFadeIn{
+    from{opacity:0}
+    to{opacity:1}
+  }
+  
+  .cutscene-ring{
+    position:absolute;
+    width:100px;height:100px;
+    border-radius:50%;
+    border:3px solid currentColor;
+    opacity:0;
+    animation:cutsceneRingExpand 2s ease-out forwards;
+  }
+  .cutscene-ring.r2{animation-delay:.2s;}
+  .cutscene-ring.r3{animation-delay:.4s;}
+  
+  @keyframes cutsceneRingExpand{
+    0%{transform:scale(0);opacity:0;}
+    30%{opacity:.8;}
+    100%{transform:scale(15);opacity:0;}
+  }
+  
+  .cutscene-orb{
+    position:relative;
+    width:200px;height:200px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    animation:cutsceneOrbPulse 1s ease-in-out infinite alternate;
+    z-index:10;
+  }
+  
+  @keyframes cutsceneOrbPulse{
+    0%{transform:scale(1);filter:brightness(1);}
+    100%{transform:scale(1.1);filter:brightness(1.3);}
+  }
+  
+  .cutscene-orb .symbol{
+    font-size:100px;
+    filter:drop-shadow(0 0 30px currentColor);
+    animation:cutsceneSymbolSpin 3s linear infinite;
+  }
+  
+  @keyframes cutsceneSymbolSpin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+  }
+  
+  .cutscene-text{
+    margin-top:40px;
+    text-align:center;
+    opacity:0;
+    animation:cutsceneTextReveal 1s ease-out .5s forwards;
+  }
+  
+  @keyframes cutsceneTextReveal{
+    0%{opacity:0;transform:translateY(20px);}
+    100%{opacity:1;transform:translateY(0);}
+  }
+  
+  .cutscene-rarity{
+    font-size:14px;letter-spacing:4px;font-weight:700;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  
+  .cutscene-name{
+    font-size:48px;font-weight:800;letter-spacing:2px;
+    background:linear-gradient(180deg, #fff, currentColor);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px currentColor;
+  }
+  
+  .cutscene-particles{
+    position:absolute;inset:0;
+    pointer-events:none;
+    z-index:5;
+  }
+  
+  .cutscene-particle{
+    position:absolute;
+    width:4px;height:4px;
+    border-radius:50%;
+    background:currentColor;
+    box-shadow:0 0 10px currentColor;
+  }
   /* Scrollbar */
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-track{background:transparent;}
@@ -1166,6 +1263,20 @@
     <div class="mini-rarity" id="miniRarity" style="color:var(--text-dim)">—</div>
     <div class="mini-money" id="miniMoney">$0</div>
     <div class="mini-money-popup" id="miniMoneyPopup"></div>
+  </div>
+</div>
+<!-- Cutscene Overlay -->
+<div class="cutscene" id="cutscene">
+  <div class="cutscene-particles" id="cutsceneParticles"></div>
+  <div class="cutscene-orb" id="cutsceneOrb">
+    <div class="cutscene-ring"></div>
+    <div class="cutscene-ring r2"></div>
+    <div class="cutscene-ring r3"></div>
+    <span class="symbol" id="cutsceneSymbol">✦</span>
+  </div>
+  <div class="cutscene-text">
+    <div class="cutscene-rarity" id="cutsceneRarity">MYTHICAL</div>
+    <div class="cutscene-name" id="cutsceneName">Aura Name</div>
   </div>
 </div>
 <div class="flash" id="flash"></div>
@@ -1388,13 +1499,13 @@ const ACHIEVEMENTS = [
   { id:'collector',name:'Collector',        desc:'Discover 10 unique auras',    icon:'📚', check:s=>s.discovered.size>=10 },
   { id:'hunter',   name:'Aura Hunter',      desc:'Discover 25 unique auras',    icon:'🏹', check:s=>s.discovered.size>=25 },
   { id:'master',   name:'Aura Master',      desc:'Discover 50 unique auras',    icon:'👑', check:s=>s.discovered.size>=50 },
-  { id:'rare',     name:'Rare Find',        desc:'Roll a Rare aura',            icon:'💎', check:s=>s.bestRarityOrder>=2 },
-  { id:'epic',     name:'Epic Moment',      desc:'Roll an Epic aura',           icon:'⚡', check:s=>s.bestRarityOrder>=3 },
-  { id:'legendary',name:'Legendary!',       desc:'Roll a Legendary aura',       icon:'🌟', check:s=>s.bestRarityOrder>=4 },
-  { id:'mythical', name:'Mythical!',        desc:'Roll a Mythical aura',        icon:'🔮', check:s=>s.bestRarityOrder>=5 },
-  { id:'divine',   name:'Divine!',          desc:'Roll a Divine aura',          icon:'✨', check:s=>s.bestRarityOrder>=6 },
-  { id:'celestial',name:'Celestial!',       desc:'Roll a Celestial aura',       icon:'🌠', check:s=>s.bestRarityOrder>=7 },
-  { id:'transcendent',name:'Transcendent!', desc:'Roll the Transcendent aura',  icon:'💫', check:s=>s.bestRarityOrder>=8 },
+  { id:'rare',     name:'Rare Find',        desc:'Roll a Rare aura',            icon:'💎', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=2;} },
+  { id:'epic',     name:'Epic Moment',      desc:'Roll an Epic aura',           icon:'⚡', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=3;} },
+  { id:'legendary',name:'Legendary!',       desc:'Roll a Legendary aura',       icon:'🌟', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=4;} },
+  { id:'mythical', name:'Mythical!',        desc:'Roll a Mythical aura',        icon:'🔮', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=5;} },
+  { id:'divine',   name:'Divine!',          desc:'Roll a Divine aura',          icon:'✨', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=6;} },
+  { id:'celestial',name:'Celestial!',       desc:'Roll a Celestial aura',       icon:'🌠', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=7;} },
+  { id:'transcendent',name:'Transcendent!', desc:'Roll the Transcendent aura',  icon:'💫', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=8;} },
   { id:'lucky',    name:'Fortune\'s Favor', desc:'Luck index above 1.2x',       icon:'🍀', check:s=>calcLuck(s)>=1.2 },
   { id:'complete', name:'Completionist',    desc:'Discover all 100 auras',      icon:'🏆', check:s=>s.discovered.size>=100 },
 ];
@@ -1739,6 +1850,11 @@ async function revealAura(aura){
   display.className = 'aura-display';
   void display.offsetWidth;
 
+  // Cutscene for mythical+
+  if(order >= 5){
+    await playCutscene(aura);
+  }
+  
   // Flash for epic+
   if(order >= 3 && state.settings.flash){
     $('#flash').classList.add('active');
@@ -2225,6 +2341,140 @@ function checkAchievements(){
     });
   }
 }
+// ---------- CUTSCENE ----------
+function playCutscene(aura){
+  return new Promise((resolve) => {
+    const cutscene = $('#cutscene');
+    const orb = $('#cutsceneOrb');
+    const symbol = $('#cutsceneSymbol');
+    const rarity = $('#cutsceneRarity');
+    const name = $('#cutsceneName');
+    const particles = $('#cutsceneParticles');
+    
+    // Set colors
+    orb.style.color = aura.c[1];
+    orb.style.background = `radial-gradient(circle at 30% 30%, ${aura.c[0]}, ${aura.c[1]} 60%, ${aura.c[2]})`;
+    orb.style.boxShadow = `0 0 80px ${aura.c[1]}, 0 0 120px ${aura.c[1]}80`;
+    
+    // Set symbol
+    symbol.textContent = aura.sym;
+    symbol.style.color = aura.c[0];
+    
+    // Set text
+    rarity.textContent = RARITIES[aura.rarity].label;
+    rarity.style.color = aura.c[1];
+    name.textContent = aura.name;
+    name.style.color = aura.c[1];
+    
+    // Spawn particles
+    particles.innerHTML = '';
+    const particleCount = 50;
+    for(let i = 0; i < particleCount; i++){
+      const p = document.createElement('div');
+      p.className = 'cutscene-particle';
+      p.style.color = aura.c[Math.floor(Math.random() * aura.c.length)];
+      p.style.background = p.style.color;
+      p.style.boxShadow = `0 0 10px ${p.style.color}`;
+      
+      const angle = (i / particleCount) * Math.PI * 2;
+      const distance = 300 + Math.random() * 200;
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance;
+      
+      p.style.left = '50%';
+      p.style.top = '50%';
+      
+      particles.appendChild(p);
+      
+      p.animate([
+        { transform: 'translate(-50%, -50%) scale(0)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)`, opacity: 1, offset: 0.3 },
+        { transform: `translate(calc(-50% + ${dx * 1.5}px), calc(-50% + ${dy * 1.5}px)) scale(0)`, opacity: 0 }
+      ], {
+        duration: 2000 + Math.random() * 1000,
+        easing: 'cubic-bezier(.2,.9,.3,1)',
+        delay: Math.random() * 500
+      });
+    }
+    
+    // Show cutscene
+    cutscene.classList.add('active');
+    
+    // Play dramatic sound
+    playCutsceneSound(aura.rarity);
+    
+    // Hide after duration
+    const duration = aura.rarity === 'transcendent' ? 4000 : 
+                     aura.rarity === 'celestial' ? 3500 :
+                     aura.rarity === 'divine' ? 3000 : 2500;
+    
+    setTimeout(() => {
+      cutscene.classList.remove('active');
+      resolve();
+    }, duration);
+  });
+}
+
+function playCutsceneSound(rarity){
+  if(!audioCtx || !state.settings.revealSnd) return;
+  const master = getMasterGain();
+  if(master <= 0) return;
+  const now = audioCtx.currentTime;
+  
+  // Deep bass hit
+  const bass = audioCtx.createOscillator();
+  bass.type = 'sine';
+  bass.frequency.setValueAtTime(80, now);
+  bass.frequency.exponentialRampToValueAtTime(40, now + 0.5);
+  const bassGain = audioCtx.createGain();
+  bassGain.gain.setValueAtTime(0, now);
+  bassGain.gain.linearRampToValueAtTime(0.3 * master, now + 0.05);
+  bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1);
+  bass.connect(bassGain);
+  bassGain.connect(audioCtx.destination);
+  bass.start(now);
+  bass.stop(now + 1);
+  
+  // Rising shimmer
+  const shimmer = audioCtx.createOscillator();
+  shimmer.type = 'sawtooth';
+  shimmer.frequency.setValueAtTime(200, now);
+  shimmer.frequency.exponentialRampToValueAtTime(2000, now + 1.5);
+  const shimmerFilter = audioCtx.createBiquadFilter();
+  shimmerFilter.type = 'bandpass';
+  shimmerFilter.frequency.value = 1000;
+  shimmerFilter.Q.value = 5;
+  const shimmerGain = audioCtx.createGain();
+  shimmerGain.gain.setValueAtTime(0, now);
+  shimmerGain.gain.linearRampToValueAtTime(0.05 * master, now + 0.5);
+  shimmerGain.gain.exponentialRampToValueAtTime(0.001, now + 2);
+  shimmer.connect(shimmerFilter);
+  shimmerFilter.connect(shimmerGain);
+  shimmerGain.connect(audioCtx.destination);
+  shimmer.start(now);
+  shimmer.stop(now + 2);
+  
+  // Chord progression
+  const chords = rarity === 'transcendent' ? [523, 659, 784, 1047, 1319, 1568] :
+                 rarity === 'celestial' ? [523, 659, 784, 1047, 1319] :
+                 rarity === 'divine' ? [523, 659, 784, 1047] :
+                 [523, 659, 784];
+  
+  chords.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const gain = audioCtx.createGain();
+    const start = now + i * 0.15;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(0.1 * master, start + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + 2);
+  });
+}
 // ---------- MINI ROLLER ----------
 let miniCollapsed = false;
 
@@ -2327,7 +2577,7 @@ const SHOP_ITEMS = [
   { 
     id: 'fastRoll', 
     name: 'Fast Roll', 
-    desc: 'Reduces roll animation time significantly.', 
+    desc: 'Reduces roll animation time significantly from 0.8s to 0.5s', 
     cost: 5000, 
     icon: '⚡',
     img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/FastRoll.png'
@@ -2335,7 +2585,7 @@ const SHOP_ITEMS = [
   { 
     id: 'turboRoll', 
     name: 'Turbo Roll', 
-    desc: 'Instant rolls for maximum grinding efficiency.', 
+    desc: 'Instant rolls for maximum grinding efficiency. Reduces roll animation time from 0.8s to 0.3s.', 
     cost: 25000, 
     icon: '🚀',
     img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/TurboRoll.png'
@@ -2486,7 +2736,13 @@ function checkDaily(){
     };
   }
 }
-
+function updateRollButtons(){
+  fastBtn.classList.toggle('active', fastMode);
+  fastBtn.innerHTML = state.upgrades.fastRoll ? '<span class="dot"></span>FAST' : '<span></span> FAST';
+  
+  turboBtn.classList.toggle('active', turboMode);
+  turboBtn.innerHTML = state.upgrades.turboRoll ? '<span class="dot"></span>TURBO' : '<span></span> TURBO';
+}
 // ---------- INIT ----------
 function init(){
   // Nav
@@ -2523,14 +2779,6 @@ function init(){
     updateRollButtons();
     playClickSound();
   });
-
-  function updateRollButtons(){
-    fastBtn.classList.toggle('active', fastMode);
-    fastBtn.innerHTML = state.upgrades.fastRoll ? '<span class="dot"></span>FAST' : '<span></span> FAST';
-    
-    turboBtn.classList.toggle('active', turboMode);
-    turboBtn.innerHTML = state.upgrades.turboRoll ? '<span class="dot"></span>TURBO' : '<span></span> TURBO';
-  }
   autoBtn.addEventListener('click', ()=>{
     initAudio();
     if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
@@ -2617,7 +2865,12 @@ function init(){
 }
 
 init();
-
+  // Expose for console testing
+  window.testCutscene = (rarity) => {
+    const aura = AURAS.find(a => a.rarity === rarity);
+    if(aura) playCutscene(aura);
+    else console.log('Rarity not found. Try: mythical, divine, celestial, or transcendent');
+  };
 })();
 </script>
 </body>
