@@ -160,6 +160,7 @@
     border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     transition:all .5s cubic-bezier(.2,.9,.3,1.2);
+    overflow: hidden;
   }
   .aura-orb .symbol{
     font-size:120px;
@@ -466,9 +467,13 @@
     color:var(--gold);font-size:12px;
     text-shadow:0 0 4px var(--gold);
   }
-  .aura-card .sym{
-    font-size:40px;
-    filter:drop-shadow(0 0 8px currentColor);
+   .aura-card .sym{
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 8px currentColor);
   }
   .aura-card.undiscovered .sym{
     filter:grayscale(1) brightness(.3);
@@ -531,6 +536,7 @@
     border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     position:relative;
+    overflow: hidden; 
   }
   .modal-orb .symbol{font-size:80px;filter:drop-shadow(0 0 20px currentColor);}
   .modal-name{
@@ -884,16 +890,18 @@
   
   .mini-content{
     width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;
+    position:relative;
   }
   .mini-orb-wrap{
-    width:80px;height:80px;
+    width:100px;height:100px;
     border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     position:relative;
     transition:all .3s;
   }
+  .mini-orb-wrap img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 0 10px currentColor);}
   .mini-orb-wrap .symbol{font-size:40px;filter:drop-shadow(0 0 10px currentColor);}
-  .mini-orb-wrap img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 0 10px currentColor);}
+  .mini-orb-wrap img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 0 10px currentColor);}
   .mini-orb-wrap.rolling{animation:rollSpin .4s linear infinite;}
   
   .mini-name{
@@ -918,6 +926,27 @@
   .mini-money{
     font-size:10px;color:var(--gold);font-weight:700;
     font-family:'Courier New',monospace;
+  }
+    .mini-money-popup{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-size:16px;font-weight:800;
+    color:var(--gold);
+    text-shadow:0 0 10px rgba(251,191,36,.8), 0 2px 4px rgba(0,0,0,.5);
+    pointer-events:none;
+    opacity:0;
+    white-space:nowrap;
+    z-index:10;
+  }
+  .mini-money-popup.show{
+    animation:miniMoneyFloat 1.5s ease-out forwards;
+  }
+  @keyframes miniMoneyFloat{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5);}
+    20%{opacity:1;transform:translate(-50%,-50%) scale(1.1);}
+    80%{opacity:1;transform:translate(-50%,-80%) scale(1);}
+    100%{opacity:0;transform:translate(-50%,-120%) scale(.8);}
   }
   /* Scrollbar */
   ::-webkit-scrollbar{width:8px;height:8px;}
@@ -1136,6 +1165,7 @@
     <div class="mini-name" id="miniName">Awaiting Roll</div>
     <div class="mini-rarity" id="miniRarity" style="color:var(--text-dim)">—</div>
     <div class="mini-money" id="miniMoney">$0</div>
+    <div class="mini-money-popup" id="miniMoneyPopup"></div>
   </div>
 </div>
 <div class="flash" id="flash"></div>
@@ -1204,9 +1234,9 @@ const RARITIES = {
 
 const AURAS = [
   // COMMON (30) — 1/2 to 1/10
-  { id:1,  name:'Breeze',       rarity:'common', odds:2,    sym:'🌬', c:['#bae6fd','#7dd3fc','#38bdf8'], img:'https://static.vecteezy.com/system/resources/thumbnails/034/337/960/small/lue-wave-ornament-with-transparent-background-png.png', desc:'A whisper of air from distant meadows.' },
-  { id:2,  name:'Ember',        rarity:'common', odds:2,    sym:'🔥', c:['#fed7aa','#fb923c','#ea580c'], img:'https://png.pngtree.com/png-clipart/20241104/original/pngtree-realistic-3d-fire-flame-effect-for-designs-png-image_16672867.png', desc:'A dying spark that refuses to fade.' },
-  { id:3,  name:'Pebble',       rarity:'common', odds:3,    sym:'🪨', c:['#d1d5db','#9ca3af','#6b7280'], img:'https://png.pngtree.com/png-clipart/20250704/original/pngtree-big-rock-stone-isolated-on-transparent-background-png-image_21201528.png', desc:'Smooth, patient, worn by time.' },
+  { id:1,  name:'Breeze',       rarity:'common', odds:2,    sym:'🌬', c:['#bae6fd','#7dd3fc','#38bdf8'], img:'https://static.vecteezy.com/system/resources/thumbnails/053/237/949/small/tornado-isolated-on-transparent-background-png.png', desc:'A whisper of air from distant meadows.' },
+  { id:2,  name:'Ember',        rarity:'common', odds:2,    sym:'🔥', c:['#fed7aa','#fb923c','#ea580c'], img:'https://purepng.com/public/uploads/large/purepng.com-flamefireheatlightflame-14115270114339yupb.png', desc:'A dying spark that refuses to fade.' },
+  { id:3,  name:'Pebble',       rarity:'common', odds:3,    sym:'🪨', c:['#d1d5db','#9ca3af','#6b7280'], img:'https://static.vecteezy.com/system/resources/thumbnails/044/813/158/small/black-stone-isolated-on-transparent-background-png.png', desc:'Smooth, patient, worn by time.' },
   { id:4,  name:'Dewdrop',      rarity:'common', odds:3,    sym:'💧', c:['#cffafe','#67e8f9','#06b6d4'], img:'https://static.vecteezy.com/system/resources/thumbnails/073/488/064/small/blue-water-drop-isolated-on-transparent-background-png.png', desc:'Morning\'s first quiet gift.' },
   { id:5,  name:'Leaf',         rarity:'common', odds:4,    sym:'🍃', c:['#d9f99d','#84cc16','#4d7c0f'], img:'https://static.vecteezy.com/system/resources/thumbnails/079/363/641/small/fresh-green-leaf-minimal-botanical-element-isolated-free-png.png', desc:'Falling softly, returning to earth.' },
   { id:6,  name:'Mist',         rarity:'common', odds:4,    sym:'🌫', c:['#e5e7eb','#9ca3af','#6b7280'], img:'https://www.pngarts.com/files/5/Mist-PNG-High-Quality-Image.png', desc:'A veil between worlds, thin and pale.' },
@@ -1219,19 +1249,19 @@ const AURAS = [
   { id:13, name:'Frost',        rarity:'common', odds:8,    sym:'❄',  c:['#e0f2fe','#7dd3fc','#0284c7'], img:'https://static.vecteezy.com/system/resources/thumbnails/088/471/177/small/3d-render-blue-snowflake-ice-crystal-winter-design-free-png.png', desc:'Winter\'s delicate signature.' },
   { id:14, name:'Ash',          rarity:'common', odds:8,    sym:'🌫', c:['#9ca3af','#4b5563','#1f2937'], img:'https://png.pngtree.com/png-vector/20250217/ourmid/pngtree-ash-transparent-background-png-image_15495986.png', desc:'What remains after the fire has spoken.' },
   { id:15, name:'Sand',         rarity:'common', odds:9,    sym:'⏳', c:['#fde68a','#f59e0b','#b45309'], img:'https://static.vecteezy.com/system/resources/thumbnails/032/325/456/small_2x/sand-isolated-on-transparent-background-file-cut-out-ai-generated-png.png', desc:'Countless grains, each a tiny eternity.' },
-  { id:16, name:'Clay',         rarity:'common', odds:9,    sym:'🏺', c:['#fdba74','#c2410c','#7c2d12'], img:'https://static.vecteezy.com/system/resources/previews/058/132/626/non_2x/close-up-of-cracked-dried-red-clay-png.png', desc:'Earth waiting to be shaped.' },
+  { id:16, name:'Clay',         rarity:'common', odds:9,    sym:'🏺', c:['#fdba74','#c2410c','#7c2d12'], img:'https://cdn.poliigon.com/assets/4601/122563-1775698420000/900px', desc:'Earth waiting to be shaped.' },
   { id:17, name:'Moss',         rarity:'common', odds:10,   sym:'🌱', c:['#86efac','#16a34a','#14532d'], img:'https://static.vecteezy.com/system/resources/previews/046/013/256/non_2x/green-moss-isolated-on-transparent-background-free-png.png', desc:'Soft green patience on old stone.' },
   { id:18, name:'Lichen',       rarity:'common', odds:10,   sym:'🍀', c:['#bef264','#65a30d','#365314'], img:'https://static.vecteezy.com/system/resources/previews/059/524/954/non_2x/lichens-growing-on-rock-showcasing-vibrant-green-and-orange-colors-highlighting-beauty-of-nature-symbiotic-relationships-free-png.png', desc:'The quiet colonizer of forgotten places.' },
   { id:19, name:'Quartz',       rarity:'common', odds:3,    sym:'💎', c:['#f9fafb','#e5e7eb','#9ca3af'], img:'https://png.pngtree.com/png-vector/20241107/ourmid/pngtree-rose-quartz-stone-isolated-on-transparent-background-png-image_14315580.png', desc:'Clear as a held breath.' },
   { id:20, name:'Slate',        rarity:'common', odds:4,    sym:'▬',  c:['#94a3b8','#475569','#1e293b'], img:'https://static.vecteezy.com/system/resources/thumbnails/058/988/668/small/black-slate-coaster-drink-placement-surface-rough-stone-texture-cut-out-transparent-png.png', desc:'Layered time made solid.' },
   { id:21, name:'Copper',       rarity:'common', odds:5,    sym:'🟠', c:['#fdba74','#c2410c','#7c2d12'], img:'https://png.pngtree.com/png-vector/20231016/ourmid/pngtree-realistic-copper-sphere-png-image_10189498.png', desc:'Warm metal that remembers touch.' },
-  { id:22, name:'Tin',          rarity:'common', odds:6,    sym:'⬜', c:['#e5e7eb','#9ca3af','#4b5563'], img:'https://png.pngtree.com/png-clipart/20240918/original/pngtree-roughly-shaped-ingot-of-pure-tin-metal-png-image_16033607.png', desc:'Humble sheen of common craft.' },
+  { id:22, name:'Tin',          rarity:'common', odds:6,    sym:'⬜', c:['#e5e7eb','#9ca3af','#4b5563'], img:'https://png.pngtree.com/png-vector/20240724/ourmid/pngtree-rough-metal-ingot-png-image_13230393.png', desc:'Humble sheen of common craft.' },
   { id:23, name:'Rust',         rarity:'common', odds:7,    sym:'🟤', c:['#fca5a5','#dc2626','#7f1d1d'], img:'https://static.vecteezy.com/system/resources/previews/055/926/924/non_2x/rusty-metal-fragment-with-detailed-texture-isolated-on-a-transparent-background-showing-decay-and-natural-aging-rust-isolated-on-background-free-png.png', desc:'Time\'s slow kiss on iron.' },
-  { id:24, name:'Bloom',        rarity:'common', odds:8,    sym:'🌸', c:['#fbcfe8','#ec4899','#9d174d'], img:'https://png.pngtree.com/png-clipart/20231016/original/pngtree-sakura-cherry-blossom-flower-png-image_13325006.png', desc:'A petal opening in secret.' },
+  { id:24, name:'Bloom',        rarity:'common', odds:8,    sym:'🌸', c:['#fbcfe8','#ec4899','#9d174d'], img:'https://static.vecteezy.com/system/resources/previews/047/758/746/non_2x/delicate-pink-cherry-blossom-flowers-isolated-on-a-transparent-background-free-png.png', desc:'A petal opening in secret.' },
   { id:25, name:'Pollen',       rarity:'common', odds:9,    sym:'✿',  c:['#fef08a','#eab308','#854d0e'], img:'https://static.vecteezy.com/system/resources/thumbnails/011/769/960/small/gold-splatter-paint-splash-free-png.png', desc:'Golden dust of quiet reproduction.' },
   { id:26, name:'Sap',          rarity:'common', odds:10,   sym:'🍯', c:['#fcd34d','#d97706','#78350f'], img:'https://ark.wiki.gg/images/thumb/Sap.png/228px-Sap.png?41c61a', desc:'Slow tears of living wood.' },
   { id:27, name:'Shell',        rarity:'common', odds:3,    sym:'🐚', c:['#fef3c7','#fcd34d','#b45309'], img:'https://png.pngtree.com/element_pic/00/16/06/10575ab3ad6eeb0.png', desc:'A spiral house abandoned by the sea.' },
-  { id:28, name:'Coral',        rarity:'common', odds:5,    sym:'🪸', c:['#fda4af','#f43f5e','#881337'], img:'https://static.vecteezy.com/system/resources/previews/050/759/437/non_2x/bright-red-coral-specimen-found-in-tropical-waters-transparent-png.png', desc:'A city built in silence.' },
+  { id:28, name:'Coral',        rarity:'common', odds:5,    sym:'🪸', c:['#fda4af','#f43f5e','#881337'], img:'https://png.pngtree.com/png-vector/20250127/ourmid/pngtree-red-coral-branch-with-intricate-texture-png-image_15345195.png', desc:'A city built in silence.' },
   { id:29, name:'Pearl',        rarity:'common', odds:7,    sym:'⚪', c:['#fefce8','#fde68a','#a16207'], img:'https://png.pngtree.com/png-vector/20240830/ourmid/pngtree-white-pearl-clipart-isolated-on-black-background-png-image_13673806.png', desc:'An irritation made beautiful.' },
   { id:30, name:'Drift',        rarity:'common', odds:10,   sym:'☁',  c:['#e0f2fe','#bae6fd','#0369a1'], img:'https://png.pngtree.com/png-vector/20240815/ourmid/pngtree-timeless-beauty-the-allure-of-smooth-driftwood-png-image_13493514.png', desc:'Wandering without destination.' },
 
@@ -1244,24 +1274,24 @@ const AURAS = [
   { id:36, name:'Topaz',        rarity:'uncommon', odds:20,   sym:'◈',  c:['#fde68a','#f59e0b','#78350f'], img:'https://static.vecteezy.com/system/resources/previews/026/772/918/non_2x/topaz-with-ai-generated-free-png.png', desc:'Sunshine crystallized.' },
   { id:37, name:'Zircon',       rarity:'uncommon', odds:22,   sym:'✦',  c:['#a5f3fc','#06b6d4','#155e75'], img:'https://agta.org/wp-content/uploads/2024/08/Zircon-Gemstones-New.png', desc:'Brilliance mistaken for diamond.' },
   { id:38, name:'Agate',        rarity:'uncommon', odds:25,   sym:'◉',  c:['#fbcfe8','#ec4899','#831843'], img:'https://png.pngtree.com/png-vector/20230317/ourmid/pngtree-agate-with-pendant-png-image_6653902.png', desc:'Banded layers of quiet time.' },
-  { id:39, name:'Lapis',        rarity:'uncommon', odds:25,   sym:'◆',  c:['#93c5fd','#2563eb','#1e3a8a'], img:'https://static.vecteezy.com/system/resources/previews/068/067/989/non_2x/lapis-lazuli-stone-isolated-on-transparent-background-showcasing-its-deep-blue-color-and-unique-texture-png.png', desc:'The blue of ancient kings.' },
-  { id:40, name:'Malachite',    rarity:'uncommon', odds:30,   sym:'◍',  c:['#86efac','#15803d','#14532d'], img:'https://static.vecteezy.com/system/resources/previews/050/562/635/non_2x/macro-mineral-stone-malachite-transparent-background-png.png', desc:'Green swirls of copper dream.' },
-  { id:41, name:'Turquoise',    rarity:'uncommon', odds:30,   sym:'◐',  c:['#67e8f9','#0891b2','#164e63'], img:'https://static.vecteezy.com/system/resources/previews/065/985/431/non_2x/polished-turquoise-gemstone-gem-stone-isolated-on-transparent-background-png.png', desc:'Desert sky captured in stone.' },
-  { id:42, name:'Aquamarine',   rarity:'uncommon', odds:35,   sym:'◊',  c:['#bae6fd','#0ea5e9','#0c4a6e'], img:'', desc:'The color of shallow seas.' },
-  { id:43, name:'Citrine',      rarity:'uncommon', odds:35,   sym:'❖',  c:['#fef08a','#eab308','#713f12'], img:'', desc:'Bottled morning light.' },
-  { id:44, name:'Amethyst',     rarity:'uncommon', odds:40,   sym:'❂',  c:['#d8b4fe','#9333ea','#581c87'], img:'', desc:'Purple prayer of the earth.' },
-  { id:45, name:'Rose Quartz',  rarity:'uncommon', odds:40,   sym:'❀',  c:['#fecdd3','#f43f5e','#881337'], img:'', desc:'The mineral of gentle hearts.' },
-  { id:46, name:'Moonstone',    rarity:'uncommon', odds:45,   sym:'☾',  c:['#e0e7ff','#a5b4fc','#3730a3'], img:'', desc:'Lunar sheen in solid form.' },
-  { id:47, name:'Sunstone',     rarity:'uncommon', odds:45,   sym:'☀',  c:['#fed7aa','#f97316','#7c2d12'], img:'', desc:'A sunrise you can hold.' },
-  { id:48, name:'Bloodstone',   rarity:'uncommon', odds:50,   sym:'✥',  c:['#86efac','#15803d','#7f1d1d'], img:'', desc:'Green stone veined with courage.' },
-  { id:49, name:'Tiger Eye',    rarity:'uncommon', odds:50,   sym:'◉',  c:['#fde68a','#b45309','#451a03'], img:'', desc:'A stripe of watchful gold.' },
-  { id:50, name:'Obsidian',     rarity:'uncommon', odds:20,   sym:'◼',  c:['#1f2937','#000000','#000000'], img:'', desc:'Volcanic glass, sharp as regret.' },
-  { id:51, name:'Pyrite',       rarity:'uncommon', odds:25,   sym:'▣',  c:['#fde047','#ca8a04','#422006'], img:'', desc:'Fool\'s gold, truth of shine.' },
-  { id:52, name:'Rhodonite',    rarity:'uncommon', odds:35,   sym:'❦',  c:['#fda4af','#be123c','#4c0519'], img:'', desc:'Pink heart with black veins.' },
+  { id:39, name:'Lapis',        rarity:'uncommon', odds:25,   sym:'◆',  c:['#93c5fd','#2563eb','#1e3a8a'], img:'https://upload.wikimedia.org/wikipedia/commons/c/ca/Lapis-Lazuli-Crystal.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original', desc:'The blue of ancient kings.' },
+  { id:40, name:'Malachite',    rarity:'uncommon', odds:30,   sym:'◍',  c:['#86efac','#15803d','#14532d'], img:'https://freepngimg.com/thumb/accessories/169590-malachite-free-transparent-image-hq.png', desc:'Green swirls of copper dream.' },
+  { id:41, name:'Turquoise',    rarity:'uncommon', odds:30,   sym:'◐',  c:['#67e8f9','#0891b2','#164e63'], img:'https://png.pngtree.com/png-vector/20250228/ourmid/pngtree-luxury-glossy-elliptical-turquoise-stone-png-image_15676198.png', desc:'Desert sky captured in stone.' },
+  { id:42, name:'Aquamarine',   rarity:'uncommon', odds:35,   sym:'◊',  c:['#bae6fd','#0ea5e9','#0c4a6e'], img:'https://png.pngtree.com/png-vector/20230928/ourmid/pngtree-blue-diamond-stone-png-image_10149197.png', desc:'The color of shallow seas.' },
+  { id:43, name:'Citrine',      rarity:'uncommon', odds:35,   sym:'❖',  c:['#fef08a','#eab308','#713f12'], img:'https://png.pngtree.com/png-vector/20250704/ourmid/pngtree-vibrant-citrine-gem-png-image_16606110.webp', desc:'Bottled morning light.' },
+  { id:44, name:'Amethyst',     rarity:'uncommon', odds:40,   sym:'❂',  c:['#d8b4fe','#9333ea','#581c87'], img:'https://png.pngtree.com/png-vector/20250110/ourmid/pngtree-amethyst-transparent-crystal-png-image_14701878.png', desc:'Purple prayer of the earth.' },
+  { id:45, name:'Rose Quartz',  rarity:'uncommon', odds:40,   sym:'❀',  c:['#fecdd3','#f43f5e','#881337'], img:'https://static.vecteezy.com/system/resources/previews/059/319/724/non_2x/soft-pink-rose-quartz-stone-on-transparent-background-free-png.png', desc:'The mineral of gentle hearts.' },
+  { id:46, name:'Moonstone',    rarity:'uncommon', odds:45,   sym:'☾',  c:['#e0e7ff','#a5b4fc','#3730a3'], img:'https://png.pngtree.com/png-vector/20241009/ourmid/pngtree-moonstone-isolated-png-image_14009920.png', desc:'Lunar sheen in solid form.' },
+  { id:47, name:'Sunstone',     rarity:'uncommon', odds:45,   sym:'☀',  c:['#fed7aa','#f97316','#7c2d12'], img:'https://yourasteria.com/cdn/shop/collections/sunstone.png?v=1780492183', desc:'A sunrise you can hold.' },
+  { id:48, name:'Bloodstone',   rarity:'uncommon', odds:50,   sym:'✥',  c:['#86efac','#15803d','#7f1d1d'], img:'https://cdn.kidsloverocks.com/wp-content/uploads/2020/10/Bloodstone.png', desc:'Green stone veined with courage.' },
+  { id:49, name:'Tiger Eye',    rarity:'uncommon', odds:50,   sym:'◉',  c:['#fde68a','#b45309','#451a03'], img:'https://png.pngtree.com/png-vector/20251001/ourmid/pngtree-tiger-eye-quartz-healing-crystal-natural-stone-gemstone-energy-power-png-image_17654384.webp', desc:'A stripe of watchful gold.' },
+  { id:50, name:'Obsidian',     rarity:'uncommon', odds:20,   sym:'◼',  c:['#1f2937','#000000','#000000'], img:'https://png.pngtree.com/png-vector/20241224/ourmid/pngtree-polished-obsidian-gemstone-isolated-transpernt-blackground-png-image_14549728.png', desc:'Volcanic glass, sharp as regret.' },
+  { id:51, name:'Pyrite',       rarity:'uncommon', odds:25,   sym:'▣',  c:['#fde047','#ca8a04','#422006'], img:'https://png.pngtree.com/png-vector/20231222/ourmid/pngtree-pyrite-on-a-white-background-geology-png-image_11284189.png', desc:'Fool\'s gold, truth of shine.' },
+  { id:52, name:'Rhodonite',    rarity:'uncommon', odds:35,   sym:'❦',  c:['#fda4af','#be123c','#4c0519'], img:'https://energymuse.com/cdn/shop/products/rhodonite-tumbledstone-energymuse1.png?v=1668830592', desc:'Pink heart with black veins.' },
 
   // RARE (18) — 1/75 to 1/250
-  { id:53, name:'Sapphire',     rarity:'rare', odds:75,    sym:'♦',  c:['#93c5fd','#2563eb','#1e3a8a'], img:'', desc:'The blue of deep ocean trenches.' },
-  { id:54, name:'Ruby',         rarity:'rare', odds:75,    sym:'♥',  c:['#fca5a5','#dc2626','#7f1d1d'], img:'', desc:'Blood of the earth, crystallized.' },
+  { id:53, name:'Sapphire',     rarity:'rare', odds:75,    sym:'♦',  c:['#93c5fd','#2563eb','#1e3a8a'], img:'https://pngimg.com/uploads/sapphire/sapphire_PNG12.png', desc:'The blue of deep ocean trenches.' },
+  { id:54, name:'Ruby',         rarity:'rare', odds:75,    sym:'♥',  c:['#fca5a5','#dc2626','#7f1d1d'], img:'https://purepng.com/public/uploads/large/purepng.com-round-rubyrubyblood-redgemstonemineral-corundumgemsapphires-1701528979929sw29r.png', desc:'Blood of the earth, crystallized.' },
   { id:55, name:'Emerald',      rarity:'rare', odds:80,    sym:'❖',  c:['#86efac','#16a34a','#14532d'], img:'', desc:'Green fire from Colombian depths.' },
   { id:56, name:'Diamond',      rarity:'rare', odds:100,   sym:'◆',  c:['#f0f9ff','#bae6fd','#0369a1'], img:'', desc:'Carbon that learned patience.' },
   { id:57, name:'Alexandrite',  rarity:'rare', odds:125,   sym:'◈',  c:['#d8b4fe','#65a30d','#365314'], img:'', desc:'Changes color with the light.' },
@@ -1714,27 +1744,38 @@ async function revealAura(aura){
     showAnnouncement(aura);
   }
 function showMoneyEarned(amount, isFirst){
-  const display = document.createElement('div');
-  display.style.cssText = `
-    position:fixed;
-    top:50%;left:50%;
-    transform:translate(-50%,-50%);
-    font-size:48px;font-weight:800;
-    color:#fbbf24;
-    text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
-    pointer-events:none;
-    z-index:150;
-    animation:moneyFloat 1.5s ease-out forwards;
-  `;
+  const prefix = isFirst ? '✨ FIRST! ' : '+';
+  const text = `${prefix}$${amount.toLocaleString()}`;
   
-  const prefix = isFirst ? '✨ FIRST DISCOVERY! ' : '+';
-  display.textContent = `${prefix}$${amount.toLocaleString()}`;
+  // Check if mini-roller is visible (we're on another tab during auto-roll)
+  const miniRoller = $('#miniRoller');
+  if(miniRoller.classList.contains('visible')){
+    // Show money inside the mini-roller
+    const popup = $('#miniMoneyPopup');
+    popup.textContent = text;
+    popup.classList.remove('show');
+    void popup.offsetWidth; // Force reflow to restart animation
+    popup.classList.add('show');
+    setTimeout(()=>popup.classList.remove('show'), 1500);
+  } else {
+    // Show money in the middle of the screen (main roll screen behavior)
+    const display = document.createElement('div');
+    display.style.cssText = `
+      position:fixed;
+      top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      font-size:48px;font-weight:800;
+      color:#fbbf24;
+      text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
+      pointer-events:none;
+      z-index:150;
+      animation:moneyFloat 1.5s ease-out forwards;
+    `;
+    display.textContent = text;
+    document.body.appendChild(display);
+    setTimeout(()=>display.remove(), 1500);
+  }
   
-  document.body.appendChild(display);
-  
-  setTimeout(()=>display.remove(), 1500);
-  
-  // Update header
   updateHeader();
 }
   // Update info
@@ -1763,7 +1804,7 @@ function setAuraVisual(aura, flickering){
   orb.style.boxShadow = `0 0 60px ${aura.c[1]}80, inset 0 0 40px ${aura.c[0]}60`;
 
   // Render symbol (image or text)
-  renderSymbol(orb, aura, '120px');
+  renderSymbol(orb, aura, '200px');
 
   glow.style.background = `radial-gradient(circle, ${aura.c[1]}60, transparent 70%)`;
 }
@@ -1825,24 +1866,38 @@ function startAmbientParticles(aura){
 }
 
 function showMoneyEarned(amount, isFirst){
-  const display = document.createElement('div');
-  display.style.cssText = `
-    position:fixed;
-    top:50%;left:50%;
-    transform:translate(-50%,-50%);
-    font-size:48px;font-weight:800;
-    color:#fbbf24;
-    text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
-    pointer-events:none;
-    z-index:150;
-    animation:moneyFloat 1.5s ease-out forwards;
-  `;
+  const prefix = isFirst ? '✨ FIRST! ' : '+';
+  const text = `${prefix}$${amount.toLocaleString()}`;
   
-  const prefix = isFirst ? '✨ FIRST DISCOVERY! ' : '+';
-  display.textContent = `${prefix}$${amount.toLocaleString()}`;
+  // Check if mini-roller is visible (we're on another tab during auto-roll)
+  const miniRoller = $('#miniRoller');
+  if(miniRoller.classList.contains('visible')){
+    // Show money inside the mini-roller
+    const popup = $('#miniMoneyPopup');
+    popup.textContent = text;
+    popup.classList.remove('show');
+    void popup.offsetWidth; // Force reflow to restart animation
+    popup.classList.add('show');
+    setTimeout(()=>popup.classList.remove('show'), 1500);
+  } else {
+    // Show money in the middle of the screen (main roll screen behavior)
+    const display = document.createElement('div');
+    display.style.cssText = `
+      position:fixed;
+      top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      font-size:48px;font-weight:800;
+      color:#fbbf24;
+      text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
+      pointer-events:none;
+      z-index:150;
+      animation:moneyFloat 1.5s ease-out forwards;
+    `;
+    display.textContent = text;
+    document.body.appendChild(display);
+    setTimeout(()=>display.remove(), 1500);
+  }
   
-  document.body.appendChild(display);
-  setTimeout(()=>display.remove(), 1500);
   updateHeader();
 }
 
@@ -1927,9 +1982,9 @@ function renderInventory(){
     grid.appendChild(card);
     const symEl = card.querySelector('.sym');
 if(discovered){
-  renderSymbol(symEl, aura, '40px');
+  renderSymbol(symEl, aura, '60px');
 } else {
-  renderSymbol(symEl, aura, '40px');
+  renderSymbol(symEl, aura, '60px');
   // Apply silhouette effect to whatever was rendered
   symEl.style.filter = 'grayscale(1) brightness(.3)';
 }
@@ -1953,9 +2008,9 @@ function openAuraModal(aura){
 const modalSym = $('#modalSymbol');
 modalSym.style.color = discovered ? aura.c[0] : '#555';
 if(discovered){
-  renderSymbol(modalSym, aura, '80px');
+  renderSymbol(modalSym, aura, '120px');
 } else {
-  renderSymbol(modalSym, aura, '80px');
+  renderSymbol(modalSym, aura, '120px');
   modalSym.style.filter = 'grayscale(1) brightness(.3)';
 }
 
@@ -2032,20 +2087,22 @@ function renderSymbol(container, aura, size='120px'){
     img.src = aura.img;
     img.alt = aura.name;
     img.draggable = false;
+    // Added display:block and margin:auto to force perfect centering
     img.style.cssText = `
       width:${size};height:${size};
       object-fit:contain;
+      display:block;
+      margin:auto;
       filter:drop-shadow(0 0 20px currentColor);
       pointer-events:none;
       transition:all .3s;
     `;
     img.onerror = ()=>{
-      // Fallback to text symbol if image fails to load
       container.innerHTML = '';
       const span = document.createElement('span');
       span.className = 'symbol';
       span.textContent = aura.sym || '?';
-      span.style.cssText = `font-size:${size};filter:drop-shadow(0 0 20px currentColor);z-index:3;`;
+      span.style.cssText = `font-size:${size};filter:drop-shadow(0 0 20px currentColor);z-index:3;display:flex;align-items:center;justify-content:center;width:100%;height:100%;`;
       container.appendChild(span);
     };
     container.appendChild(img);
@@ -2053,7 +2110,7 @@ function renderSymbol(container, aura, size='120px'){
     const span = document.createElement('span');
     span.className = 'symbol';
     span.textContent = aura.sym;
-    span.style.cssText = `font-size:${size};filter:drop-shadow(0 0 20px currentColor);z-index:3;transition:all .3s;`;
+    span.style.cssText = `font-size:${size};filter:drop-shadow(0 0 20px currentColor);z-index:3;transition:all .3s;display:flex;align-items:center;justify-content:center;width:100%;height:100%;`;
     container.appendChild(span);
   }
 }
@@ -2168,8 +2225,9 @@ function updateMiniRoller(aura, moneyEarned){
     img.src = aura.img;
     img.alt = aura.name;
     img.draggable = false;
+    img.style.cssText = 'width:60px;height:60px;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 0 10px currentColor);';
     orb.appendChild(img);
-  } else {
+  }else {
     const span = document.createElement('span');
     span.className = 'symbol';
     span.textContent = aura.sym;
