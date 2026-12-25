@@ -97,19 +97,33 @@
   }
   .nav{display:flex;gap:4px;}
   .nav-btn{
-    padding:8px 16px;border-radius:8px;
-    font-size:13px;font-weight:600;color:var(--text-dim);
-    transition:all .2s;
+    padding:10px 16px; /* Slightly taller for a better click box */
+    border-radius:8px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:var(--text-dim);
+    transition:all .2s ease;
     position:relative;
   }
-  .nav-btn:hover{color:var(--text);background:rgba(255,255,255,.04);}
+  .nav-btn:hover{
+    color:var(--text);
+    background:rgba(255,255,255,.04);
+  }
   .nav-btn.active{
     color:var(--accent);
     background:rgba(108,199,255,.08);
   }
   .nav-btn.active::after{
-    content:"";position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);
-    width:60%;height:2px;background:var(--accent);border-radius:2px;
+    content:"";
+    position:absolute;
+    bottom:-14px; /* Exactly matches the header's 14px padding */
+    left:50%;
+    transform:translateX(-50%);
+    width:50%;
+    height:2px;
+    background:var(--accent);
+    border-radius:2px;
     box-shadow:0 0 8px var(--accent);
   }
   .stats-mini{
@@ -760,45 +774,7 @@
     transition:all .2s;
   }
   .danger-btn:hover{background:rgba(248,113,113,.2);}
-
-  /* Daily reward modal */
-  .daily-modal{
-    position:fixed;inset:0;background:rgba(0,0,0,.85);
-    backdrop-filter:blur(12px);
-    z-index:600;
-    display:none;align-items:center;justify-content:center;
-  }
-  .daily-modal.show{display:flex;animation:fadeIn .3s;}
-  .daily-box{
-    padding:40px;border-radius:20px;
-    background:linear-gradient(135deg, var(--bg-2), var(--bg-1));
-    border:2px solid var(--gold);
-    box-shadow:0 0 60px rgba(251,191,36,.3);
-    text-align:center;
-    max-width:400px;
-  }
-  .daily-icon{font-size:64px;margin-bottom:16px;animation:bounce 1s ease infinite;}
-  @keyframes bounce{
-    0%,100%{transform:translateY(0)}
-    50%{transform:translateY(-10px)}
-  }
-  .daily-title{
-    font-size:24px;font-weight:800;margin-bottom:8px;
-    background:linear-gradient(90deg, var(--gold), #fff);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .daily-desc{font-size:13px;color:var(--text-dim);margin-bottom:20px;}
-  .daily-reward{
-    font-size:32px;font-weight:800;color:var(--gold);
-    margin-bottom:20px;
-  }
-  .daily-btn{
-    padding:12px 32px;border-radius:10px;
-    background:linear-gradient(135deg, var(--gold), #f59e0b);
-    color:#000;font-weight:700;
-    transition:all .2s;
-  }
-  .daily-btn:hover{filter:brightness(1.1);transform:scale(1.05);}
+/* Shop */
   .shop-grid{
     display:grid;
     grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
@@ -846,7 +822,7 @@
     .header{padding:10px 14px;flex-wrap:wrap;gap:8px;}
     .logo{font-size:14px;}
     .logo-mark{width:26px;height:26px;}
-    .nav-btn{padding:6px 10px;font-size:11px;}
+    .nav-btn{padding:8px 12px;font-size:10px;letter-spacing:0.5px;}
     .stats-mini{display:none;}
     .screen{padding:14px;}
     .roll-btn{width:180px;height:180px;font-size:24px;}
@@ -2272,12 +2248,17 @@ function renderStats(){
 
   if(state.bestAuraId){
     const best = AURAS.find(a=>a.id===state.bestAuraId);
-    $('#stRarest').textContent = best.name;
-    $('#stRarest').style.background = `linear-gradient(180deg, ${best.c[0]}, ${best.c[1]})`;
-    $('#stRarest').style.webkitBackgroundClip = 'text';
-    $('#stRarest').style.backgroundClip = 'text';
-    $('#stRarest').style.color = 'transparent';
-    $('#stRarestOdds').textContent = `1 in ${best.odds.toLocaleString()}`;
+    if(best){
+      $('#stRarest').textContent = best.name;
+      $('#stRarest').style.background = `linear-gradient(180deg, ${best.c[0]}, ${best.c[1]})`;
+      $('#stRarest').style.webkitBackgroundClip = 'text';
+      $('#stRarest').style.backgroundClip = 'text';
+      $('#stRarest').style.color = 'transparent';
+      $('#stRarestOdds').textContent = `1 in ${best.odds.toLocaleString()}`;
+    } else {
+      $('#stRarest').textContent = '—';
+      $('#stRarestOdds').textContent = '';
+    }
   } else {
     $('#stRarest').textContent = '—';
     $('#stRarestOdds').textContent = '';
@@ -2563,8 +2544,10 @@ function updateHeader(){
   $('#hdrFound').textContent = state.discovered.size;
 }
 function switchScreen(name){
-  // Automatically close the aura modal if it's open
+  // Forcefully close any open overlays so they never block the new screen
   $('#modalOverlay').classList.remove('show');
+  $('#cutscene').classList.remove('active', 'fade-out');
+  $('#announcement').classList.remove('show');
 
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $(`#screen-${name}`).classList.add('active');
