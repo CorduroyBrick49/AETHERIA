@@ -1828,6 +1828,7 @@ async function doRoll(){
     saveState();
 
     if(autoRolling){
+      const isCutscene = order >= 5;
       const shouldStop = state.settings.autoStop && order >= 2;
       if(shouldStop){
         stopAutoRoll();
