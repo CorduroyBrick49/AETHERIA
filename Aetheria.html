@@ -1455,7 +1455,7 @@ const AURAS = [
   { id:83, name:'Cosmos',       rarity:'legendary', odds:5000,   sym:'✦',  c:['#1e1b4b','#7c3aed','#fbbf24'], img:'', desc:'The universe, folded small.' },
   { id:84, name:'Supernova',    rarity:'legendary', odds:7500,   sym:'✸',  c:['#fef3c7','#f97316','#7c2d12'], img:'', desc:'Star death, brightest moment.' },
   { id:85, name:'Quasar',       rarity:'legendary', odds:10000,  sym:'✹',  c:['#e0e7ff','#a78bfa','#1e1b4b'], img:'', desc:'Beacon from the edge of time.' },
-  { id:86, name:'Pulsar',       rarity:'legendary', odds:12500,  sym:'✺',  c:['#cffafe','#06b6d4','#0c4a6e'], img:'', desc:'Lighthouse of the dead stars.' },
+  { id:86, name:'Pulsar',       rarity:'legendary', odds:12500,  sym:'✺',  c:['#cffafe','#06b6d4','#0c4a6e'], img:'https://png.pngtree.com/png-vector/20241219/ourmid/pngtree-3d-projection-of-a-pulsar-star-light-png-image_14816525.png', desc:'Lighthouse of the dead stars.' },
   { id:87, name:'Black Hole',   rarity:'legendary', odds:15000,  sym:'●',  c:['#000000','#4c1d95','#fbbf24'], img:'', desc:'Where even light gives up.' },
   { id:88, name:'Singularity',  rarity:'legendary', odds:17500,  sym:'◉',  c:['#1e1b4b','#a78bfa','#fef3c7'], img:'', desc:'All rules end here.' },
   { id:89, name:'Event Horizon',rarity:'legendary', odds:20000,  sym:'◍',  c:['#000000','#6d28d9','#fbbf24'], img:'', desc:'The last border of return.' },
@@ -2359,30 +2359,36 @@ function playCutscene(aura){
     const name = $('#cutsceneName');
     const particles = $('#cutsceneParticles');
     
-    // Set colors
-    orb.style.color = aura.c[1];
-    orb.style.background = `radial-gradient(circle at 30% 30%, ${aura.c[0]}, ${aura.c[1]} 60%, ${aura.c[2]})`;
-    orb.style.boxShadow = `0 0 80px ${aura.c[1]}, 0 0 120px ${aura.c[1]}80`;
+    // Use the first color (usually most distinctive) for main effects
+    const mainColor = aura.c[0];
+    const accentColor = aura.c[1];
+    const darkColor = aura.c[2];
+    
+    // Set orb colors - use full gradient
+    orb.style.color = mainColor;
+    orb.style.background = `radial-gradient(circle at 30% 30%, ${mainColor}, ${accentColor} 60%, ${darkColor})`;
+    orb.style.boxShadow = `0 0 80px ${mainColor}, 0 0 120px ${mainColor}80`;
     
     // Set symbol
     symbol.textContent = aura.sym;
-    symbol.style.color = aura.c[0];
+    symbol.style.color = accentColor;
     
-    // Set text
+    // Set text - use main color for better visibility
     rarity.textContent = RARITIES[aura.rarity].label;
-    rarity.style.color = aura.c[1];
+    rarity.style.color = mainColor;
     name.textContent = aura.name;
-    name.style.color = aura.c[1];
+    name.style.color = mainColor;
     
-    // Spawn particles
+    // Spawn particles - use all three colors
     particles.innerHTML = '';
     const particleCount = 50;
     for(let i = 0; i < particleCount; i++){
       const p = document.createElement('div');
       p.className = 'cutscene-particle';
-      p.style.color = aura.c[Math.floor(Math.random() * aura.c.length)];
-      p.style.background = p.style.color;
-      p.style.boxShadow = `0 0 10px ${p.style.color}`;
+      const particleColor = aura.c[Math.floor(Math.random() * aura.c.length)];
+      p.style.color = particleColor;
+      p.style.background = particleColor;
+      p.style.boxShadow = `0 0 10px ${particleColor}`;
       
       const angle = (i / particleCount) * Math.PI * 2;
       const distance = 300 + Math.random() * 200;
@@ -2421,7 +2427,7 @@ function playCutscene(aura){
       setTimeout(() => {
         cutscene.classList.remove('active', 'fade-out');
         resolve();
-      }, 800); // Match the fade-out animation duration
+      }, 800);
     }, duration);
   });
 }
