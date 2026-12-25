@@ -73,7 +73,7 @@
     background:linear-gradient(180deg, rgba(13,16,24,.95), rgba(13,16,24,.7));
     border-bottom:1px solid var(--line);
     backdrop-filter:blur(12px);
-    z-index:10;
+    z-index:1000;
   }
   .logo{
     display:flex;align-items:center;gap:10px;
@@ -1326,18 +1326,6 @@
     </div>
   </div>
 </div>
-
-<!-- Daily reward -->
-<div class="daily-modal" id="dailyModal">
-  <div class="daily-box">
-    <div class="daily-icon">🎁</div>
-    <div class="daily-title">Welcome Back!</div>
-    <div class="daily-desc">The aether has blessed your return.</div>
-    <div class="daily-reward" id="dailyReward">+50 Rolls</div>
-    <button class="daily-btn" id="dailyBtn">Claim</button>
-  </div>
-</div>
-
 <script>
 (() => {
 'use strict';
@@ -1662,28 +1650,29 @@ function playRollSound(){
   const master = getMasterGain();
   if(master<=0) return;
   const now = audioCtx.currentTime;
-  const dur = 0.3 + state.settings.speed*0.15;
+  const dur = 0.5;
 
-  // Whoosh: filtered noise sweep
+  // Smooth, airy whoosh
   const bufSize = audioCtx.sampleRate * dur;
   const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
   const data = buf.getChannelData(0);
-  for(let i=0;i<bufSize;i++){
-    data[i] = (Math.random()*2-1) * (1 - i/bufSize);
-  }
+  for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1) * Math.pow(1 - i/bufSize, 2);
+
   const src = audioCtx.createBufferSource();
   src.buffer = buf;
+
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.Q.value = 2;
-  filter.frequency.setValueAtTime(400, now);
-  filter.frequency.exponentialRampToValueAtTime(2000, now+dur*0.5);
-  filter.frequency.exponentialRampToValueAtTime(600, now+dur);
+  filter.Q.value = 1;
+  filter.frequency.setValueAtTime(300, now);
+  filter.frequency.exponentialRampToValueAtTime(4000, now+dur*0.5);
+  filter.frequency.exponentialRampToValueAtTime(200, now+dur);
+
   const g = audioCtx.createGain();
   g.gain.setValueAtTime(0, now);
-  g.gain.linearRampToValueAtTime(0.15*master, now+0.05);
-  g.gain.linearRampToValueAtTime(0.08*master, now+dur*0.7);
+  g.gain.linearRampToValueAtTime(0.12 * master, now+0.05);
   g.gain.linearRampToValueAtTime(0, now+dur);
+
   src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
   src.start(now);
 }
@@ -1694,48 +1683,37 @@ function playRevealSound(rarity){
   if(master<=0) return;
   const now = audioCtx.currentTime;
   const order = RARITIES[rarity].order;
-  const baseFreqs = [
-    [440,554],          // common
-    [523,659,784],      // uncommon
-    [523,659,784,1047], // rare
-    [523,659,784,988,1319], // epic
-    [523,659,784,988,1319,1568], // legendary
-    [523,659,784,988,1319,1568,1976], // mythical
-    [523,659,784,988,1319,1568,1976,2637], // divine
-    [523,659,784,988,1319,1568,1976,2637,3136], // celestial
-    [523,659,784,988,1319,1568,1976,2637,3136,3951], // transcendent
-  ];
-  const freqs = baseFreqs[Math.min(order, baseFreqs.length-1)];
-  const vol = 0.08 + order*0.02;
-  freqs.forEach((f,i)=>{
-    const o = audioCtx.createOscillator();
-    o.type = order>=5 ? 'sine' : (order>=3 ? 'triangle' : 'sine');
-    o.frequency.value = f;
+
+  // Magical glass chime notes (C Major scale)
+  const baseNotes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00, 2637.02]; 
+  const notesToPlay = baseNotes.slice(0, 3 + order); // Higher rarity = more notes
+
+  notesToPlay.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine'; // Pure sine wave for a glassy sound
+    osc.frequency.value = freq;
+
+    // Add a slight detune for a richer, shimmering effect
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'triangle';
+    osc2.frequency.value = freq;
+    osc2.detune.value = 8;
+
     const g = audioCtx.createGain();
-    const start = now + i*0.04;
-    g.gain.setValueAtTime(0, start);
-    g.gain.linearRampToValueAtTime(vol*master, start+0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, start+0.8+order*0.15);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(start); o.stop(start+1+order*0.2);
+    const startTime = now + (i * 0.04); // Staggered notes
+    const duration = 1.2 + (order * 0.3);
+
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(0.15 * master, startTime + 0.01); // Fast attack
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration); // Long, smooth decay
+
+    osc.connect(g);
+    osc2.connect(g);
+    g.connect(audioCtx.destination);
+
+    osc.start(startTime); osc.stop(startTime + duration);
+    osc2.start(startTime); osc2.stop(startTime + duration);
   });
-  // Shimmer for high rarity
-  if(order>=4){
-    const bufSize = audioCtx.sampleRate * 1.5;
-    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1) * Math.pow(1-i/bufSize, 2);
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    const f = audioCtx.createBiquadFilter();
-    f.type = 'highpass'; f.frequency.value = 4000;
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0, now);
-    g.gain.linearRampToValueAtTime(0.05*master, now+0.1);
-    g.gain.exponentialRampToValueAtTime(0.001, now+1.5);
-    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-    src.start(now);
-  }
 }
 
 function playClickSound(){
@@ -1744,13 +1722,14 @@ function playClickSound(){
   if(master<=0) return;
   const now = audioCtx.currentTime;
   const o = audioCtx.createOscillator();
-  o.type='sine'; o.frequency.value=800;
-  o.frequency.exponentialRampToValueAtTime(400, now+0.08);
+  o.type='sine'; 
+  o.frequency.value=1200;
+  o.frequency.exponentialRampToValueAtTime(800, now+0.05);
   const g = audioCtx.createGain();
-  g.gain.setValueAtTime(0.1*master, now);
-  g.gain.exponentialRampToValueAtTime(0.001, now+0.1);
+  g.gain.setValueAtTime(0.08*master, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now+0.08);
   o.connect(g); g.connect(audioCtx.destination);
-  o.start(now); o.stop(now+0.11);
+  o.start(now); o.stop(now+0.09);
 }
 
 function playEquipSound(){
@@ -1758,15 +1737,15 @@ function playEquipSound(){
   const master = getMasterGain();
   if(master<=0) return;
   const now = audioCtx.currentTime;
-  [523, 784, 1047].forEach((f,i)=>{
+  [659.25, 987.77].forEach((f,i)=>{ // Pleasant two-note chime
     const o = audioCtx.createOscillator();
-    o.type='triangle'; o.frequency.value=f;
+    o.type='sine'; o.frequency.value=f;
     const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0, now+i*0.06);
-    g.gain.linearRampToValueAtTime(0.12*master, now+i*0.06+0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, now+i*0.06+0.4);
+    g.gain.setValueAtTime(0, now+i*0.08);
+    g.gain.linearRampToValueAtTime(0.12*master, now+i*0.08+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now+i*0.08+0.5);
     o.connect(g); g.connect(audioCtx.destination);
-    o.start(now+i*0.06); o.stop(now+i*0.06+0.41);
+    o.start(now+i*0.08); o.stop(now+i*0.08+0.51);
   });
 }
 
@@ -2570,10 +2549,14 @@ function updateHeader(){
   $('#hdrFound').textContent = state.discovered.size;
 }
 function switchScreen(name){
+  // Automatically close the aura modal if it's open
+  $('#modalOverlay').classList.remove('show');
+
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $(`#screen-${name}`).classList.add('active');
   $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.screen===name));
-    // Show mini-roller only on non-roll screens AND only when auto-rolling
+  
+  // Show mini-roller only on non-roll screens AND only when auto-rolling
   showMiniRoller(name !== 'roll' && autoRolling);
   
   if(name==='inventory') renderInventory();
@@ -2873,12 +2856,17 @@ function init(){
   setAuraVisual(initAura, false);
   startAmbientParticles(initAura);
 
-  // Daily
-  setTimeout(checkDaily, 500);
-
   // Initial render
   renderInventory();
   renderStats();
+    const unlockAudio = () => {
+    initAudio();
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    document.removeEventListener('click', unlockAudio);
+    document.removeEventListener('touchstart', unlockAudio);
+  };
+  document.addEventListener('click', unlockAudio);
+  document.addEventListener('touchstart', unlockAudio);
 }
 
 init();
