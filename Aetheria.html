@@ -1894,41 +1894,6 @@ async function revealAura(aura){
   if(order >= 4){
     showAnnouncement(aura);
   }
-function showMoneyEarned(amount, isFirst){
-  const prefix = isFirst ? '✨ FIRST! ' : '+';
-  const text = `${prefix}$${amount.toLocaleString()}`;
-  
-  // Check if mini-roller is visible (we're on another tab during auto-roll)
-  const miniRoller = $('#miniRoller');
-  if(miniRoller.classList.contains('visible')){
-    // Show money inside the mini-roller
-    const popup = $('#miniMoneyPopup');
-    popup.textContent = text;
-    popup.classList.remove('show');
-    void popup.offsetWidth; // Force reflow to restart animation
-    popup.classList.add('show');
-    setTimeout(()=>popup.classList.remove('show'), 1500);
-  } else {
-    // Show money in the middle of the screen (main roll screen behavior)
-    const display = document.createElement('div');
-    display.style.cssText = `
-      position:fixed;
-      top:50%;left:50%;
-      transform:translate(-50%,-50%);
-      font-size:48px;font-weight:800;
-      color:#fbbf24;
-      text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
-      pointer-events:none;
-      z-index:150;
-      animation:moneyFloat 1.5s ease-out forwards;
-    `;
-    display.textContent = text;
-    document.body.appendChild(display);
-    setTimeout(()=>display.remove(), 1500);
-  }
-  
-  updateHeader();
-}
   // Update info
   const nameEl = $('#auraName');
   nameEl.textContent = aura.name;
@@ -2033,6 +1998,41 @@ function showAnnouncement(aura){
   $('#annTitle').textContent = `${aura.name} — 1 in ${aura.odds.toLocaleString()}`;
   ann.classList.add('show');
   setTimeout(()=>ann.classList.remove('show'), 4000);
+}
+function showMoneyEarned(amount, isFirst){
+  const prefix = isFirst ? '✨ FIRST! ' : '+';
+  const text = `${prefix}$${amount.toLocaleString()}`;
+  
+  // Check if mini-roller is visible (we're on another tab during auto-roll)
+  const miniRoller = $('#miniRoller');
+  if(miniRoller.classList.contains('visible')){
+    // Show money inside the mini-roller
+    const popup = $('#miniMoneyPopup');
+    popup.textContent = text;
+    popup.classList.remove('show');
+    void popup.offsetWidth; // Force reflow to restart animation
+    popup.classList.add('show');
+    setTimeout(()=>popup.classList.remove('show'), 1500);
+  } else {
+    // Show money in the middle of the screen (main roll screen behavior)
+    const display = document.createElement('div');
+    display.style.cssText = `
+      position:fixed;
+      top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      font-size:48px;font-weight:800;
+      color:#fbbf24;
+      text-shadow:0 0 20px rgba(251,191,36,.8), 0 4px 8px rgba(0,0,0,.5);
+      pointer-events:none;
+      z-index:150;
+      animation:moneyFloat 1.5s ease-out forwards;
+    `;
+    display.textContent = text;
+    document.body.appendChild(display);
+    setTimeout(()=>display.remove(), 1500);
+  }
+  
+  updateHeader();
 }
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 let autoRolling = false;
@@ -2896,7 +2896,7 @@ window.getRarity = (rarity) => {
 window.testCutscene = (rarity) => {
   const aura = AURAS.find(a => a.rarity === rarity);
   if(aura) playCutscene(aura);
-  else console.log(' Rarity not found. Try: mythical, divine, celestial, or transcendent');
+  else console.log('Rarity not found. Try: mythical, divine, celestial, or transcendent');
 };
 
 // Roll once
