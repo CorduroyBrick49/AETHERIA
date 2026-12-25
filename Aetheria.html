@@ -150,9 +150,11 @@
 
   .aura-display{
     position:relative;
-    width:min(420px, 80vw);
-    height:min(420px, 80vw);
+    /* Added 80vh so it never exceeds 80% of the screen height */
+    width:min(420px, 80vw, 80vh);
+    height:min(420px, 80vw, 80vh);
     display:flex;align-items:center;justify-content:center;
+    flex-shrink:0; /* Prevents flexbox from squishing it */
   }
   .aura-orb{
     position:relative;
@@ -844,7 +846,7 @@
     .screen{padding:14px;}
     .roll-btn{width:180px;height:180px;font-size:24px;}
     .aura-name{font-size:24px;}
-    .aura-display{width:min(320px, 85vw);height:min(320px, 85vw);}
+    .aura-display{width:min(320px, 85vw, 85vh);height:min(320px, 85vw, 85vh);}
     .inv-grid{grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));}
     .search-box{width:140px;}
   }
@@ -2870,33 +2872,33 @@ init();
 window.getAura = (name) => {
   const aura = AURAS.find(a => a.name.toLowerCase() === name.toLowerCase());
   if(!aura){
-    console.log('Aura not found! Try a name like: "Genesis", "Black Hole", "Cosmos"');
+    console.log('❌ Aura not found! Try a name like: "Genesis", "Black Hole", "Cosmos"');
     console.log('Available auras:', AURAS.map(a => a.name).join(', '));
     return;
   }
   forcedNextAura = aura;
   doRoll();
-  console.log(`Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
+  console.log(`✨ Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
 };
 
 // Force a random aura of a specific rarity
 window.getRarity = (rarity) => {
   const auras = AURAS.filter(a => a.rarity === rarity);
   if(auras.length === 0){
-    console.log('Rarity not found! Try: common, uncommon, rare, epic, legendary, mythical, divine, celestial, transcendent');
+    console.log('❌ Rarity not found! Try: common, uncommon, rare, epic, legendary, mythical, divine, celestial, transcendent');
     return;
   }
   const aura = auras[Math.floor(Math.random() * auras.length)];
   forcedNextAura = aura;
   doRoll();
-  console.log(`Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
+  console.log(`✨ Forcing roll: ${aura.name} (${RARITIES[aura.rarity].label})`);
 };
 
 // Test cutscene for a rarity
 window.testCutscene = (rarity) => {
   const aura = AURAS.find(a => a.rarity === rarity);
   if(aura) playCutscene(aura);
-  else console.log('Rarity not found. Try: mythical, divine, celestial, or transcendent');
+  else console.log('❌ Rarity not found. Try: mythical, divine, celestial, or transcendent');
 };
 
 // Roll once
@@ -2908,13 +2910,13 @@ window.testAutoRoll = (count = 10) => {
   const interval = setInterval(() => {
     if(rolled >= count){
       clearInterval(interval);
-      console.log(`Completed ${count} rolls`);
+      console.log(`✅ Completed ${count} rolls`);
       return;
     }
     doRoll();
     rolled++;
   }, 100);
-  console.log(`Starting ${count} rolls...`);
+  console.log(`🎲 Starting ${count} rolls...`);
 };
 
 })();
