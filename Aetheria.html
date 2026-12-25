@@ -142,24 +142,24 @@
     display:none;
     flex-direction:column;
     align-items:center;
-    justify-content:center;
+    justify-content:space-evenly; /* was center — now spreads items out */
     height:100%;
-    gap:30px;
+    gap:0; /* gap handled by space-evenly now */
     position:relative;
-    overflow:auto; /* Allow scrolling if content is too tall */
-    padding:20px 0; /* Add breathing room top/bottom */
+    padding:16px 0;
+    box-sizing:border-box;
   }
   .roll-screen.active{display:flex;}
 
   .aura-display{
     position:relative;
-    width:min(420px, 80vw, 70vh);
-    height:min(420px, 80vw, 70vh);
+    width:min(420px, 80vw, 45vh);  /* 45vh leaves room for info + button */
+    height:min(420px, 80vw, 45vh);
     display:flex;
     align-items:center;
     justify-content:center;
-    flex-shrink:0; /* CRITICAL: prevents flexbox from squishing */
-    margin:0 auto; /* Center horizontally */
+    flex-shrink:0;
+    margin:0 auto;
   }
   .aura-orb{
     position:relative;
@@ -852,8 +852,8 @@
     .roll-btn{width:180px;height:180px;font-size:24px;}
     .aura-name{font-size:24px;}
     .aura-display{
-      width:min(320px, 85vw, 60vh);
-      height:min(320px, 85vw, 60vh);
+      width:min(320px, 85vw, 40vh);
+      height:min(320px, 85vw, 40vh);
       flex-shrink:0;
     }
     .inv-grid{grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));}
