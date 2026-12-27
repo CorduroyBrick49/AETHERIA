@@ -394,31 +394,6 @@
     100%{opacity:0}
   }
 
-  /* Announcement banner */
-  .announcement{
-    position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-100px);
-    padding:16px 32px;border-radius:12px;
-    background:linear-gradient(135deg, rgba(251,191,36,.2), rgba(167,139,250,.2));
-    border:2px solid var(--gold);
-    box-shadow:0 0 40px rgba(251,191,36,.4);
-    z-index:200;
-    opacity:0;transition:all .5s cubic-bezier(.2,.9,.3,1.4);
-    text-align:center;
-    max-width:90vw;
-  }
-  .announcement.show{
-    opacity:1;transform:translateX(-50%) translateY(0);
-  }
-  .announcement .label{
-    font-size:11px;letter-spacing:3px;color:var(--gold);
-    font-weight:700;margin-bottom:4px;
-  }
-  .announcement .title{
-    font-size:20px;font-weight:800;
-    background:linear-gradient(90deg, var(--gold), #fff, var(--gold));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-
   /* ===== INVENTORY SCREEN ===== */
   .inv-header{
     display:flex;justify-content:space-between;align-items:center;
@@ -1273,8 +1248,6 @@
   </div>
 </div>
 <div class="flash" id="flash"></div>
-<div class="announcement" id="announcement">
-  <div class="label" id="annLabel">RARE DISCOVERY</div>
   <div class="title" id="annTitle"></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1856,11 +1829,6 @@ async function revealAura(aura){
   if(order >= 3 && state.settings.particles){
     burstParticles(aura, 20 + order*10);
   }
-
-  // Announcement for legendary+
-  if(order >= 4){
-    showAnnouncement(aura);
-  }
   // Update info
   const nameEl = $('#auraName');
   nameEl.textContent = aura.name;
@@ -1950,21 +1918,6 @@ function startAmbientParticles(aura){
     ], { duration: 2000+Math.random()*1000, easing:'ease-out' });
     setTimeout(()=>p.remove(), 3000);
   }, 400);
-}
-function showAnnouncement(aura){
-  const ann = $('#announcement');
-  const order = RARITIES[aura.rarity].order;
-  const labels = {
-    4:'LEGENDARY DISCOVERY',
-    5:'MYTHICAL DISCOVERY',
-    6:'DIVINE DISCOVERY',
-    7:'CELESTIAL DISCOVERY',
-    8:'TRANSCENDENT DISCOVERY',
-  };
-  $('#annLabel').textContent = labels[order] || 'RARE DISCOVERY';
-  $('#annTitle').textContent = `${aura.name} — 1 in ${aura.odds.toLocaleString()}`;
-  ann.classList.add('show');
-  setTimeout(()=>ann.classList.remove('show'), 4000);
 }
 function showMoneyEarned(amount, isFirst){
   const prefix = isFirst ? '✨ FIRST! ' : '+';
@@ -2547,7 +2500,6 @@ function switchScreen(name){
   // Forcefully close any open overlays so they never block the new screen
   $('#modalOverlay').classList.remove('show');
   $('#cutscene').classList.remove('active', 'fade-out');
-  $('#announcement').classList.remove('show');
 
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $(`#screen-${name}`).classList.add('active');
