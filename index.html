@@ -503,30 +503,36 @@
   .filter-btn:hover{background:rgba(255,255,255,.08);color:var(--text);}
   .filter-btn.active{background:rgba(108,199,255,.1);border-color:var(--accent);color:var(--accent);}
 
-  .inv-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(110px, 1fr));
-    gap:10px;
-  }
-  .aura-card{
-    aspect-ratio:1;
-    border-radius:12px;
-    background:rgba(255,255,255,.03);
-    border:1px solid var(--line);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:4px;
-    padding:8px;
-    cursor:pointer;
-    transition:all .2s;
-    position:relative;
-    overflow:hidden;
-    contain: layout style paint;
-  }
-  .aura-card:hover{
-    transform:translateY(-2px);
-    border-color:var(--line-strong);
-    background:rgba(255,255,255,.06);
-  }
+.inv-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill, minmax(110px, 1fr));
+gap:10px;
+contain: layout style;
+will-change: scroll-position;
+}
+.aura-card{
+aspect-ratio:1;
+border-radius:12px;
+background:rgba(255,255,255,.03);
+border:1px solid var(--line);
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+gap:4px;
+padding:8px;
+cursor:pointer;
+transition:transform .15s cubic-bezier(.2,.9,.3,1), border-color .15s, background .15s;
+position:relative;
+overflow:hidden;
+contain: layout style paint;
+will-change: transform;
+transform: translateZ(0);
+backface-visibility: hidden;
+-webkit-font-smoothing: subpixel-antialiased;
+}
+.aura-card:hover{
+transform:translateY(-2px) translateZ(0);
+border-color:var(--line-strong);
+background:rgba(255,255,255,.06);
+}
   .aura-card.discovered{
     background:linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
   }
@@ -997,22 +1003,26 @@ transform:translateY(-50%) scale(1.1);
     grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
     gap:16px;
   }
-  .shop-card{
-    padding:24px;border-radius:14px;
-    background:linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
-    border:1px solid var(--line);
-    text-align:center;
-    transition:all .2s;
-  }
+.shop-card{
+padding:24px;border-radius:14px;
+background:linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+border:1px solid var(--line);
+text-align:center;
+transition:all .2s;
+display: flex;
+flex-direction: column;
+align-items: center;
+}
   .shop-card:hover{border-color:var(--line-strong);transform:translateY(-2px);}
   .shop-card.owned{border-color:var(--success);background:rgba(52,211,153,.05);}
   .shop-card .icon{font-size:40px;margin-bottom:8px;}
   .shop-card .name{font-size:16px;font-weight:700;margin-bottom:4px;}
   .shop-card .desc{font-size:12px;color:var(--text-dim);margin-bottom:16px;line-height:1.4;}
-  .shop-card .buy-btn{
-    width:100%;padding:10px;border-radius:8px;
-    font-weight:600;font-size:13px;transition:all .2s;
-  }
+   .shop-card .buy-btn{
+   width:100%;padding:10px;border-radius:8px;
+   font-weight:600;font-size:13px;transition:all .2s;
+   margin-top: auto;
+   }
   .shop-card .buy-btn.available{background:var(--accent);color:#000;}
   .shop-card .buy-btn.available:hover{filter:brightness(1.1);}
   .shop-card .buy-btn.owned{background:rgba(52,211,153,.2);color:var(--success);border:1px solid var(--success);cursor:default;}
@@ -1314,214 +1324,6 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
     background:currentColor;
     box-shadow:0 0 10px currentColor;
   }
-  /* Upgrade Toggles */
-.upgrade-toggles{
-position:fixed;
-bottom:24px;
-left:24px;
-display:flex;
-flex-direction:column;
-gap:10px;
-z-index:50;
-}
-.upgrade-toggle{
-width:64px;
-height:64px;
-border-radius:12px;
-background:rgba(20,24,36,.95);
-border:2px solid var(--line-strong);
-backdrop-filter:blur(12px);
-box-shadow:0 4px 16px rgba(0,0,0,.4);
-cursor:pointer;
-transition:all .2s ease;
-position:relative;
-overflow:hidden;
-display:flex;
-align-items:center;
-justify-content:center;
-}
-.upgrade-toggle:hover:not(.locked):not(.disabled){
-transform:scale(1.05);
-border-color:var(--accent);
-box-shadow:0 6px 20px rgba(108,199,255,.3);
-}
-.upgrade-toggle.locked{
-display:none;
-}
-.upgrade-toggle.disabled{
-filter:grayscale(1) brightness(.5);
-opacity:.6;
-cursor:not-allowed;
-}
-.upgrade-toggle.active{
-border-color:var(--gold);
-box-shadow:0 0 20px rgba(251,191,36,.4), 0 4px 16px rgba(0,0,0,.4);
-}
-.upgrade-toggle.active::before{
-content:"";
-position:absolute;
-inset:0;
-background:radial-gradient(circle at center, rgba(251,191,36,.15), transparent 70%);
-pointer-events:none;
-}
-.upgrade-img{
-width:48px;
-height:48px;
-object-fit:contain;
-filter:drop-shadow(0 0 8px rgba(255,255,255,.3));
-transition:all .3s ease;
-pointer-events:none;
-}
-.upgrade-toggle.active .upgrade-img{
-filter:drop-shadow(0 0 12px rgba(251,191,36,.6));
-animation:upgradeGlow 2s ease-in-out infinite;
-}
-@keyframes upgradeGlow{
-0%,100%{filter:drop-shadow(0 0 12px rgba(251,191,36,.6));}
-50%{filter:drop-shadow(0 0 18px rgba(251,191,36,.8));}
-}
-.upgrade-status{
-position:absolute;
-bottom:2px;
-left:50%;
-transform:translateX(-50%);
-font-size:8px;
-font-weight:700;
-letter-spacing:1px;
-color:var(--text-dim);
-background:rgba(0,0,0,.7);
-padding:1px 4px;
-border-radius:4px;
-pointer-events:none;
-}
-.upgrade-toggle.active .upgrade-status{
-color:var(--gold);
-background:rgba(0,0,0,.8);
-}
-/* Mobile adjustment */
-@media (max-width:720px){
-.upgrade-toggles{bottom:14px;left:14px;}
-.upgrade-toggle{width:56px;height:56px;}
-.upgrade-img{width:40px;height:40px;}
-}
- /* Roll Feed */
-.roll-feed{
-position:fixed;
-bottom:24px;
-right:24px;
-display:flex;
-flex-direction:column-reverse;
-gap:10px;
-max-height:70vh;
-overflow:hidden;
-pointer-events:none;
-z-index:50;
-}
-.roll-feed-item{
-display:flex;
-align-items:center;
-gap:10px;
-padding:10px 14px;
-background:linear-gradient(135deg, rgba(20,24,36,.92), rgba(13,16,24,.92));
-border:1px solid var(--line-strong);
-border-radius:12px;
-backdrop-filter:blur(16px);
--webkit-backdrop-filter:blur(16px);
-box-shadow:0 8px 32px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.03) inset;
-min-width:220px;
-max-width:280px;
-position:relative;
-will-change:transform, opacity;
-transform:translateZ(0);
-transition:transform .5s cubic-bezier(.16,1,.3,1), opacity .4s ease;
-}
-.roll-feed-item img{
-width:40px;
-height:40px;
-object-fit:contain;
-filter:drop-shadow(0 0 6px currentColor);
-flex-shrink:0;
-}
-.roll-feed-item .feed-sym{
-width:40px;
-height:40px;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:24px;
-filter:drop-shadow(0 0 6px currentColor);
-flex-shrink:0;
-}
-.roll-feed-item .feed-info{
-flex:1;
-min-width:0;
-display:flex;
-flex-direction:column;
-gap:3px;
-}
-.roll-feed-item .feed-name{
-font-size:12px;
-font-weight:700;
-white-space:nowrap;
-overflow:hidden;
-text-overflow:ellipsis;
-color:var(--text);
-}
-.roll-feed-item .feed-odds{
-font-size:10px;
-color:var(--text-dim);
-font-family:'Courier New',monospace;
-}
-.roll-feed-item.entering{
-animation:feedSlideIn .6s cubic-bezier(.16,1,.3,1) both;
-}
-.roll-feed-item .feed-rarity{
-font-size:9px;
-letter-spacing:1px;
-font-weight:700;
-text-transform:uppercase;
-}
-.roll-feed-item.fly-away{
-animation:feedFlyAway 1.2s cubic-bezier(.4,0,.2,1) forwards;
-pointer-events:none;
-}
-@keyframes feedSlideIn{
-0%{
-opacity:0;
-transform:translateX(40px) scale(.95);
-filter:blur(4px);
-}
-100%{
-opacity:1;
-transform:translateX(0) scale(1);
-filter:blur(0);
-}
-}
-@keyframes feedFlyAway{
-0%{
-opacity:1;
-transform:translate(0,0) scale(1);
-filter:blur(0);
-}
-20%{
-opacity:1;
-transform:translate(calc(-25vw + 100px), calc(-25vh + 30px)) scale(1.05);
-filter:blur(0);
-}
-100%{
-opacity:0;
-transform:translate(calc(-50vw + 140px), calc(-50vh + 50px)) scale(.4);
-filter:blur(8px);
-}
-}
-/* Mobile adjustment */
-@media (max-width:720px){
-.roll-feed{bottom:14px;right:14px;}
-.roll-feed-item{min-width:180px;max-width:220px;padding:8px 12px;}
-.roll-feed-item img,.roll-feed-item .feed-sym{width:32px;height:32px;font-size:20px;}
-.roll-feed-item .feed-name{font-size:11px;}
-.roll-feed-item .feed-odds{font-size:9px;}
-}
   /* Scrollbar */
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-track{background:transparent;}
@@ -1595,17 +1397,6 @@ filter:blur(8px);
   <button class="opt-btn" id="autoBtn"><span class="dot"></span>AUTO</button>
 </div>
       </div>
-      <div class="upgrade-toggles" id="upgradeToggles">
-<div class="upgrade-toggle" id="toggleLuckyEgg" data-upgrade="luckBoost" title="Lucky Egg - Skip Common Pokémon">
-<img src="https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/a6d4624b8e68ec39e40fc675ebf18109f42e9dbb/Images/LuckEgg.png" alt="Lucky Egg" class="upgrade-img">
-<div class="upgrade-status">OFF</div>
-</div>
-<div class="upgrade-toggle" id="toggleShinyCharm" data-upgrade="betterLuckBoost" title="Shiny Charm - Skip Common & Uncommon Pokémon">
-<img src="https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/a6d4624b8e68ec39e40fc675ebf18109f42e9dbb/Images/ShinyCharm.png" alt="Shiny Charm" class="upgrade-img">
-<div class="upgrade-status">OFF</div>
-</div>
-</div>
-<div class="roll-feed" id="rollFeed"></div>
     </section>
 
     <!-- INVENTORY SCREEN -->
@@ -2250,12 +2041,12 @@ if(state.settings.luckBoostEnabled === undefined) state.settings.luckBoostEnable
 if(state.settings.shinyCharmEnabled === undefined) state.settings.shinyCharmEnabled = false;
 
 // Shiny Charm: Skip Common (0) and Uncommon (1)
-if(state.upgrades.betterLuckBoost && state.settings.shinyCharmEnabled && order <= 1){
+if(state.upgrades.betterLuckBoost && order <= 1){
 return 0;
 }
 
 // Lucky Egg: Skip Common (0)
-if(state.upgrades.luckBoost && state.settings.luckBoostEnabled && order === 0){
+if(state.upgrades.luckBoost && order === 0){
 return 0;
 }
 
@@ -2427,108 +2218,9 @@ let isRolling = false;
 let autoRollTimer = null;
 let currentAura = null;
 let particleTimer = null;
-// ---------- UPGRADE TOGGLES ----------
-function updateUpgradeToggles(){
-const luckyEgg = $('#toggleLuckyEgg');
-const shinyCharm = $('#toggleShinyCharm');
 
-// Initialize settings if missing
-if(state.settings.luckBoostEnabled === undefined) state.settings.luckBoostEnabled = false;
-if(state.settings.shinyCharmEnabled === undefined) state.settings.shinyCharmEnabled = false;
-
-// === Lucky Egg ===
-if(state.upgrades.luckBoost){
-luckyEgg.classList.remove('locked');
-luckyEgg.classList.remove('disabled');
-if(state.settings.luckBoostEnabled){
-luckyEgg.classList.add('active');
-luckyEgg.querySelector('.upgrade-status').textContent = 'ON';
-} else {
-luckyEgg.classList.remove('active');
-luckyEgg.querySelector('.upgrade-status').textContent = 'OFF';
-}
-} else {
-luckyEgg.classList.add('locked');
-}
-
-// === Shiny Charm ===
-if(state.upgrades.betterLuckBoost){
-shinyCharm.classList.remove('locked');
-shinyCharm.classList.remove('disabled');
-if(state.settings.shinyCharmEnabled){
-shinyCharm.classList.add('active');
-shinyCharm.querySelector('.upgrade-status').textContent = 'ON';
-} else {
-shinyCharm.classList.remove('active');
-shinyCharm.querySelector('.upgrade-status').textContent = 'OFF';
-}
-} else {
-shinyCharm.classList.add('locked');
-}
-}
-
-function toggleUpgrade(upgradeKey){
-if(!state.upgrades[upgradeKey]) return;
-// Map upgrade keys to their correct setting keys
-const settingMap = {
-luckBoost: 'luckBoostEnabled',
-betterLuckBoost: 'shinyCharmEnabled'
-};
-const settingKey = settingMap[upgradeKey];
-if(!settingKey) return;
-
-// Toggle the setting
-state.settings[settingKey] = !state.settings[settingKey];
-saveState();
-updateUpgradeToggles();
-playClickSound();
-
-const name = upgradeKey === 'luckBoost' ? 'Lucky Egg' : 'Shiny Charm';
-const status = state.settings[settingKey] ? 'enabled' : 'disabled';
-showToast(`${name} ${status}`, 'success');
-}
-// ---------- ROLL FEED ----------
-const MAX_FEED_ITEMS = 6;
-function showRollFeedItem(aura){
-const feed = $('#rollFeed');
-if(!feed) return;
-
-const item = document.createElement('div');
-item.className = 'roll-feed-item';
-item.style.color = aura.c[1];
-item.style.borderColor = aura.c[1] + '60';
-
-let iconHTML;
-if(aura.img){
-iconHTML = `<img src="${aura.img}" alt="${aura.name}" onerror="this.outerHTML='<div class=\\'feed-sym\\'>${aura.sym}</div>'">`;
-} else {
-iconHTML = `<div class="feed-sym">${aura.sym}</div>`;
-}
-
-item.innerHTML = `
-${iconHTML}
-<div class="feed-info">
-<div class="feed-name">${aura.name}</div>
-<div class="feed-rarity" style="color:${RARITIES[aura.rarity].color}">${RARITIES[aura.rarity].label}</div>
-<div class="feed-odds">1 in ${aura.odds.toLocaleString()}</div>
-</div>
-`;
-
-feed.appendChild(item);
-
-// Remove oldest items if over limit
-while(feed.children.length > MAX_FEED_ITEMS){
-feed.removeChild(feed.firstChild);
-}
-
-// Fly away after 2.5s
-setTimeout(()=>{
-item.classList.add('fly-away');
-setTimeout(()=>item.remove(), 1200);
-}, 2500);
-}
-   const rollBtn = $('#rollBtn');
-  const autoBtn = $('#autoBtn');
+const rollBtn = $('#rollBtn');
+const autoBtn = $('#autoBtn');
 
 let fastMode = false;
 let turboMode = false;
@@ -2585,12 +2277,11 @@ async function doRoll(){
 rollBtn.classList.remove('rolling');
 $('#auraDisplay').classList.remove('rolling');
 await revealAura(aura);
-showRollFeedItem(aura);
 showMoneyEarned(moneyEarned, isFirstDiscovery);
 checkAchievements();
 updateHeader();
 updateMiniRoller(aura, moneyEarned);
-refreshActiveScreen();
+if(!autoRolling) refreshActiveScreen();
 saveState();
 
 if(autoRolling){
@@ -3673,7 +3364,6 @@ saveState();
 renderShop();
 updateHeader();
 updateRollButtons();
-updateUpgradeToggles();
 playEquipSound();
 showToast(`Purchased: ${item.name}!`, 'success');
 }else {
@@ -3814,7 +3504,6 @@ function init(){
       turboMode = (mode === 'turbo');
       
       updateRollButtons(); // This now handles both the hotbar highlight AND the main button image!
-      updateUpgradeToggles();
       playClickSound();
     });
   });
@@ -3825,13 +3514,6 @@ function init(){
     toggleAutoRoll();
     playClickSound();
   });
-  // Upgrade toggles
-$$('.upgrade-toggle').forEach(toggle => {
-toggle.addEventListener('click', () => {
-const upgradeKey = toggle.dataset.upgrade;
-toggleUpgrade(upgradeKey);
-});
-});
   // Inventory filters
   $$('.filter-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
