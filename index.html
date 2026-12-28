@@ -665,9 +665,15 @@ min-height:24px;
 }
 .modal-stars .star{
 display:inline-block;
+animation:modalStarPulse 2s ease-in-out infinite;
+}
+.modal-stars .star.gold{
 color:#fbbf24;
 text-shadow:0 0 12px rgba(251,191,36,.8), 0 0 24px rgba(245,158,11,.5);
-animation:modalStarPulse 2s ease-in-out infinite;
+}
+.modal-stars .star.silver{
+color:#cbd5e1;
+text-shadow:0 0 10px rgba(203,213,225,.6), 0 0 20px rgba(148,163,184,.4);
 }
 .modal-stars .star:nth-child(1){animation-delay:0s;}
 .modal-stars .star:nth-child(2){animation-delay:.2s;}
@@ -867,6 +873,61 @@ filter:drop-shadow(0 0 6px currentColor);
   .setting-label{font-size:13px;color:var(--text);}
   .setting-label .hint{display:block;font-size:11px;color:var(--text-faint);margin-top:2px;}
   .setting-control{display:flex;align-items:center;gap:10px;}
+  .custom-select-wrapper{
+position:relative;
+display:inline-block;
+min-width:180px;
+}
+.custom-select{
+appearance:none;
+-webkit-appearance:none;
+-moz-appearance:none;
+width:100%;
+padding:10px 36px 10px 14px;
+border-radius:10px;
+background:linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+border:1px solid var(--line-strong);
+color:var(--text);
+font-size:13px;
+font-weight:600;
+cursor:pointer;
+outline:none;
+transition:all .2s ease;
+box-shadow:0 2px 8px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.custom-select:hover{
+background:linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+border-color:var(--accent);
+box-shadow:0 4px 12px rgba(108,199,255,.15), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.custom-select:focus{
+border-color:var(--accent);
+box-shadow:0 0 0 3px rgba(108,199,255,.2), 0 4px 12px rgba(108,199,255,.2);
+}
+.custom-select option{
+background:var(--bg-2);
+color:var(--text);
+padding:10px;
+font-weight:600;
+}
+.custom-select option:hover{
+background:var(--accent);
+color:#000;
+}
+.custom-select-arrow{
+position:absolute;
+right:12px;
+top:50%;
+transform:translateY(-50%);
+color:var(--accent);
+font-size:10px;
+pointer-events:none;
+transition:all .2s ease;
+}
+.custom-select-wrapper:hover .custom-select-arrow{
+color:var(--accent-2);
+transform:translateY(-50%) scale(1.1);
+}
   input[type=range]{
     width:140px;height:4px;
     -webkit-appearance:none;appearance:none;
@@ -1076,6 +1137,23 @@ filter:drop-shadow(0 0 6px currentColor);
     80%{opacity:1;transform:translate(-50%,-80%) scale(1);}
     100%{opacity:0;transform:translate(-50%,-120%) scale(.8);}
   }
+  .aura-stars{
+font-size:20px;
+letter-spacing:4px;
+min-height:24px;
+}
+.aura-stars .star{
+display:inline-block;
+animation:starPulse 2s ease-in-out infinite;
+}
+.aura-stars .star.gold{
+color:#fbbf24;
+text-shadow:0 0 10px rgba(251,191,36,.6);
+}
+.aura-stars .star.silver{
+color:#cbd5e1;
+text-shadow:0 0 8px rgba(203,213,225,.5);
+}
     /* Cutscene Overlay */
   .cutscene{
     position:fixed;inset:0;
@@ -1175,9 +1253,15 @@ filter:drop-shadow(0 0 20px rgba(251,191,36,.8));
 }
 .cutscene-stars .star{
 display:inline-block;
+animation:starPulse 2s ease-in-out infinite;
+}
+.cutscene-stars .star.gold{
 color:#fbbf24;
 text-shadow:0 0 30px #fbbf24, 0 0 60px #f59e0b;
-animation:starPulse 2s ease-in-out infinite;
+}
+.cutscene-stars .star.silver{
+color:#cbd5e1;
+text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
 }
 .cutscene-stars .star:nth-child(1){animation-delay:0s;}
 .cutscene-stars .star:nth-child(2){animation-delay:.2s;}
@@ -1374,26 +1458,26 @@ animation:starPulse 2s ease-in-out infinite;
 
       <div class="settings-section">
         <div class="settings-title">Rolling</div>
-        <div class="setting-row">
-          <div class="setting-label">Animation Speed<span class="hint">Duration of roll animation</span></div>
-          <div class="setting-control">
-            <input type="range" id="setSpeed" min="1" max="5" value="3" />
-            <div class="val-display" id="setSpeedVal">Normal</div>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div class="setting-label">Auto-Roll Delay<span class="hint">Pause between auto rolls</span></div>
-          <div class="setting-control">
-            <input type="range" id="setAutoDelay" min="1" max="10" value="3" />
-            <div class="val-display" id="setAutoDelayVal">3.0s</div>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div class="setting-label">Auto-Stop on Rare+<span class="hint">Pause auto-roll on Rare or better</span></div>
-          <div class="setting-control">
-            <div class="toggle on" id="setAutoStop"></div>
-          </div>
-        </div>
+<div class="setting-row">
+<div class="setting-label">Auto-Stop Threshold<span class="hint">Pause auto-roll when you hit this rarity or better</span></div>
+<div class="setting-control">
+<div class="custom-select-wrapper">
+<select id="setAutoStop" class="custom-select">
+<option value="-1">Never</option>
+<option value="0">Common+</option>
+<option value="1">Uncommon+</option>
+<option value="2">Rare+</option>
+<option value="3">Epic+</option>
+<option value="4">Legendary+</option>
+<option value="5">Mythical+</option>
+<option value="6">Divine+</option>
+<option value="7">Celestial+</option>
+<option value="8">Transcendent</option>
+</select>
+<div class="custom-select-arrow">▼</div>
+</div>
+</div>
+</div>
       </div>
 
       <div class="settings-section">
@@ -1522,23 +1606,23 @@ const TYPE_ICONS = {
   normal:    'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/ab5bdd2e518de20bfab89323c76c13dba546fe1c/Images/Types/NormalIcon.png',
 };
 const TYPE_PARTICLES = {
-  fire:      { color:'#ff6b35', shape:'flame', size:[3,6], speed:[80,150], life:1200, glow:15 },
-  water:     { color:'#4fc3f7', shape:'drop', size:[2,5], speed:[60,120], life:1500, glow:10 },
-  grass:     { color:'#81c784', shape:'leaf', size:[3,6], speed:[50,100], life:1800, glow:8 },
-  electric:  { color:'#fff176', shape:'spark', size:[2,4], speed:[120,200], life:800, glow:20 },
-  psychic:   { color:'#f48fb1', shape:'swirl', size:[3,5], speed:[70,130], life:1600, glow:12 },
-  poison:    { color:'#ba68c8', shape:'bubble', size:[4,7], speed:[40,90], life:2000, glow:10 },
-  flying:    { color:'#b3e5fc', shape:'feather', size:[2,4], speed:[60,110], life:1400, glow:8 },
-  bug:       { color:'#aed581', shape:'crawl', size:[2,3], speed:[50,100], life:1200, glow:6 },
-  rock:      { color:'#a1887f', shape:'chunk', size:[4,7], speed:[30,80], life:1000, glow:5 },
-  ground:    { color:'#d7ccc8', shape:'dust', size:[2,5], speed:[40,90], life:1300, glow:6 },
-  ghost:     { color:'#b39ddb', shape:'wisp', size:[3,6], speed:[60,120], life:1800, glow:15 },
-  dragon:    { color:'#ff8a65', shape:'scale', size:[4,8], speed:[90,160], life:1500, glow:18 },
-  dark:      { color:'#424242', shape:'shadow', size:[3,6], speed:[50,100], life:1600, glow:12 },
-  fairy:     { color:'#f8bbd0', shape:'sparkle', size:[2,4], speed:[80,140], life:1400, glow:15 },
-  fighting:  { color:'#ff7043', shape:'punch', size:[3,5], speed:[100,180], life:900, glow:12 },
-  ice:       { color:'#81d4fa', shape:'crystal', size:[3,6], speed:[50,100], life:1500, glow:12 },
-  normal:    { color:'#bdbdbd', shape:'circle', size:[2,4], speed:[60,110], life:1200, glow:8 },
+fire:      { color:'#ff6b35', color2:'#ffed4e', shape:'flame', size:[4,10], speed:[100,200], life:1500, glow:25, trail:true, rotate:true, count:35 },
+water:     { color:'#4fc3f7', color2:'#0288d1', shape:'drop', size:[3,8], speed:[80,160], life:2000, glow:15, trail:true, wave:true, count:30 },
+grass:     { color:'#81c784', color2:'#2e7d32', shape:'leaf', size:[5,12], speed:[60,120], life:2500, glow:12, trail:false, rotate:true, float:true, count:28 },
+electric:  { color:'#fff176', color2:'#ff6f00', shape:'spark', size:[2,6], speed:[180,300], life:600, glow:30, trail:true, zigzag:true, count:40 },
+psychic:   { color:'#f48fb1', color2:'#7b1fa2', shape:'swirl', size:[4,9], speed:[90,180], life:2200, glow:20, trail:true, spiral:true, count:32 },
+poison:    { color:'#ba68c8', color2:'#4a148c', shape:'bubble', size:[5,12], speed:[50,110], life:2800, glow:15, trail:false, wobble:true, count:25 },
+flying:    { color:'#b3e5fc', color2:'#0277bd', shape:'feather', size:[3,8], speed:[70,140], life:2000, glow:12, trail:true, drift:true, count:30 },
+bug:       { color:'#aed581', color2:'#33691e', shape:'crawl', size:[3,7], speed:[60,120], life:1800, glow:10, trail:false, jitter:true, count:28 },
+rock:      { color:'#a1887f', color2:'#4e342e', shape:'chunk', size:[6,14], speed:[40,90], life:1400, glow:8, trail:false, tumble:true, count:22 },
+ground:    { color:'#d7ccc8', color2:'#5d4037', shape:'dust', size:[3,8], speed:[50,110], life:1800, glow:8, trail:true, rise:true, count:30 },
+ghost:     { color:'#b39ddb', color2:'#311b92', shape:'wisp', size:[4,10], speed:[70,150], life:2500, glow:25, trail:true, fade:true, count:28 },
+dragon:    { color:'#ff8a65', color2:'#bf360c', shape:'scale', size:[5,12], speed:[110,200], life:1800, glow:22, trail:true, rotate:true, count:35 },
+dark:      { color:'#616161', color2:'#000000', shape:'shadow', size:[4,10], speed:[60,130], life:2200, glow:18, trail:true, pulse:true, count:26 },
+fairy:     { color:'#f8bbd0', color2:'#ad1457', shape:'sparkle', size:[3,8], speed:[100,180], life:1600, glow:20, trail:true, twinkle:true, count:38 },
+fighting:  { color:'#ff7043', color2:'#b71c1c', shape:'punch', size:[4,10], speed:[130,240], life:1100, glow:18, trail:true, impact:true, count:32 },
+ice:       { color:'#81d4fa', color2:'#01579b', shape:'crystal', size:[4,10], speed:[60,130], life:2000, glow:15, trail:true, shimmer:true, count:30 },
+normal:    { color:'#bdbdbd', color2:'#616161', shape:'circle', size:[3,7], speed:[70,140], life:1500, glow:10, trail:false, bounce:true, count:25 },
 };
 
 // Get particle config for a Pokémon (with fallback to normal)
@@ -1737,17 +1821,15 @@ const DEFAULT_STATE = {
   bestAuraId: null,
   achievements: [],
   lastDaily: 0,
-  settings: {
-    volume: 70,
-    rollSnd: true,
-    revealSnd: true,
-    muted: false,
-    speed: 3,
-    autoDelay: 3,
-    autoStop: true,
-    particles: true,
-    flash: true,
-  },
+settings: {
+volume: 70,
+rollSnd: true,
+revealSnd: true,
+muted: false,
+autoStopAt: 2, // -1 = never, 0 = common, 1 = uncommon, 2 = rare, etc.
+particles: true,
+flash: true,
+},
 };
 
 let state = loadState();
@@ -2044,17 +2126,17 @@ async function doRoll(){
     refreshActiveScreen();
     saveState();
 
-    if(autoRolling){
-      const isCutscene = order >= 5;
-      const shouldStop = state.settings.autoStop && order >= 2;
-      if(shouldStop){
-        stopAutoRoll();
-        showToast(`Auto-roll stopped: ${RARITIES[aura.rarity].label} ${aura.name}`, 'rare');
-      } else {
-        const delay = turboMode ? 100 : (fastMode ? 300 : state.settings.autoDelay*1000);
-        autoRollTimer = setTimeout(doRoll, delay);
-      }
-    }
+if(autoRolling){
+const stopThreshold = state.settings.autoStopAt;
+const shouldStop = stopThreshold >= 0 && order >= stopThreshold;
+if(shouldStop){
+stopAutoRoll();
+showToast(`Auto-roll stopped: ${RARITIES[aura.rarity].label} ${aura.name}`, 'rare');
+} else {
+const delay = turboMode ? 100 : (fastMode ? 300 : 500);
+autoRollTimer = setTimeout(doRoll, delay);
+}
+}
   }catch(err){
     console.error('Roll error:', err);
     rollBtn.classList.remove('rolling');
@@ -2130,120 +2212,217 @@ function setAuraVisual(aura, flickering){
   glow.style.background = `radial-gradient(circle, ${aura.c[1]}60, transparent 70%)`;
 }
 function burstParticles(aura, count){
-  const container = $('#auraParticles');
-  const typeConfig = getTypeParticles(aura);
-  
-  for(let i=0;i<count;i++){
-    const p = document.createElement('div');
-    p.className = 'particle';
-    
-    // Use type-specific color
-    p.style.color = typeConfig.color;
-    p.style.background = typeConfig.color;
-    p.style.boxShadow = `0 0 ${typeConfig.glow}px ${typeConfig.color}`;
-    
-    // Random size within type range
-    const size = typeConfig.size[0] + Math.random() * (typeConfig.size[1] - typeConfig.size[0]);
-    p.style.width = size+'px';
-    p.style.height = size+'px';
-    
-    // Shape-specific styling
-    if(typeConfig.shape === 'flame'){
-      p.style.borderRadius = '50% 50% 50% 0';
-      p.style.transform = 'rotate(-45deg)';
-    } else if(typeConfig.shape === 'drop'){
-      p.style.borderRadius = '50% 50% 50% 0';
-      p.style.transform = 'rotate(180deg)';
-    } else if(typeConfig.shape === 'leaf'){
-      p.style.borderRadius = '0 100% 0 100%';
-    } else if(typeConfig.shape === 'spark'){
-      p.style.borderRadius = '0';
-      p.style.transform = `rotate(${Math.random()*360}deg)`;
-    } else if(typeConfig.shape === 'crystal'){
-      p.style.borderRadius = '2px';
-      p.style.transform = `rotate(${Math.random()*360}deg)`;
-    } else {
-      p.style.borderRadius = '50%';
-    }
-    
-    const angle = (i/count) * Math.PI * 2 + Math.random()*0.3;
-    const speed = typeConfig.speed[0] + Math.random() * (typeConfig.speed[1] - typeConfig.speed[0]);
-    const dist = speed + Math.random()*50;
-    const dx = Math.cos(angle) * dist;
-    const dy = Math.sin(angle) * dist;
-    
-    p.style.left = '50%';
-    p.style.top = '50%';
-    container.appendChild(p);
-    
-    p.animate([
-      { transform:`translate(-50%,-50%) scale(0) rotate(0deg)`, opacity:1 },
-      { transform:`translate(calc(-50% + ${dx*0.3}px), calc(-50% + ${dy*0.3}px)) scale(1.2) rotate(${Math.random()*180}deg)`, opacity:1, offset:0.3 },
-      { transform:`translate(calc(-50% + ${dx*1.3}px), calc(-50% + ${dy*1.3}px)) scale(0) rotate(${Math.random()*360}deg)`, opacity:0 }
-    ], { duration: typeConfig.life+Math.random()*500, easing:'cubic-bezier(.2,.9,.3,1)' });
-    
-    setTimeout(()=>p.remove(), typeConfig.life+500);
-  }
+const container = $('#auraParticles');
+const typeConfig = getTypeParticles(aura);
+const particleCount = typeConfig.count || count;
+
+for(let i=0;i<particleCount;i++){
+const p = document.createElement('div');
+p.className = 'particle';
+
+// Gradient colors
+const useGradient = typeConfig.color2 && Math.random() > 0.3;
+if(useGradient){
+p.style.background = `linear-gradient(${Math.random()*360}deg, ${typeConfig.color}, ${typeConfig.color2})`;
+} else {
+p.style.background = typeConfig.color;
+}
+
+p.style.color = typeConfig.color;
+p.style.boxShadow = `0 0 ${typeConfig.glow}px ${typeConfig.color}, 0 0 ${typeConfig.glow*2}px ${typeConfig.color}80`;
+
+// Random size within type range
+const size = typeConfig.size[0] + Math.random() * (typeConfig.size[1] - typeConfig.size[0]);
+p.style.width = size+'px';
+p.style.height = size+'px';
+
+// Shape-specific advanced styling
+if(typeConfig.shape === 'flame'){
+p.style.borderRadius = '50% 50% 50% 0';
+p.style.transform = `rotate(${Math.random()*60-30}deg)`;
+p.style.filter = `blur(${Math.random()*2}px)`;
+} else if(typeConfig.shape === 'drop'){
+p.style.borderRadius = '50% 50% 50% 0';
+p.style.transform = 'rotate(180deg)';
+p.style.filter = 'blur(0.5px)';
+} else if(typeConfig.shape === 'leaf'){
+p.style.borderRadius = '0 100% 0 100%';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+} else if(typeConfig.shape === 'spark'){
+p.style.borderRadius = '0';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+p.style.clipPath = 'polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%)';
+} else if(typeConfig.shape === 'crystal'){
+p.style.borderRadius = '2px';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+p.style.clipPath = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
+} else if(typeConfig.shape === 'feather'){
+p.style.borderRadius = '50% 50% 50% 0';
+p.style.transform = `rotate(${Math.random()*360}deg) scaleX(0.6)`;
+} else if(typeConfig.shape === 'bubble'){
+p.style.borderRadius = '50%';
+p.style.background = `radial-gradient(circle at 30% 30%, ${typeConfig.color}80, ${typeConfig.color}40)`;
+p.style.border = `1px solid ${typeConfig.color}60`;
+} else if(typeConfig.shape === 'wisp'){
+p.style.borderRadius = '50%';
+p.style.filter = `blur(${1+Math.random()*2}px)`;
+} else if(typeConfig.shape === 'scale'){
+p.style.borderRadius = '50% 50% 0 0';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+} else if(typeConfig.shape === 'sparkle'){
+p.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)';
+} else if(typeConfig.shape === 'swirl'){
+p.style.borderRadius = '50%';
+p.style.background = `conic-gradient(from ${Math.random()*360}deg, ${typeConfig.color}, ${typeConfig.color2}, ${typeConfig.color})`;
+} else {
+p.style.borderRadius = '50%';
+}
+
+const angle = (i/particleCount) * Math.PI * 2 + Math.random()*0.5;
+const speed = typeConfig.speed[0] + Math.random() * (typeConfig.speed[1] - typeConfig.speed[0]);
+const dist = speed + Math.random()*80;
+const dx = Math.cos(angle) * dist;
+const dy = Math.sin(angle) * dist;
+
+p.style.left = '50%';
+p.style.top = '50%';
+container.appendChild(p);
+
+// Advanced animation with trails and effects
+const duration = typeConfig.life + Math.random()*600;
+const keyframes = [];
+
+// Trail effect
+if(typeConfig.trail){
+for(let t=0; t<=1; t+=0.1){
+keyframes.push({
+transform: `translate(calc(-50% + ${dx*t}px), calc(-50% + ${dy*t}px)) scale(${0.5+t*0.8}) rotate(${t*360}deg)`,
+opacity: 1-t*0.3,
+offset: t
+});
+}
+} else {
+keyframes.push(
+{ transform:`translate(-50%,-50%) scale(0) rotate(0deg)`, opacity:1 },
+{ transform:`translate(calc(-50% + ${dx*0.4}px), calc(-50% + ${dy*0.4}px)) scale(1.3) rotate(${Math.random()*180}deg)`, opacity:1, offset:0.3 },
+{ transform:`translate(calc(-50% + ${dx*1.4}px), calc(-50% + ${dy*1.4}px)) scale(0) rotate(${Math.random()*360}deg)`, opacity:0 }
+);
+}
+
+p.animate(keyframes, {
+duration: duration,
+easing: 'cubic-bezier(.2,.9,.3,1)'
+});
+
+setTimeout(()=>p.remove(), duration);
+}
 }
 
 function startAmbientParticles(aura){
-  if(particleTimer) clearInterval(particleTimer);
-  if(!state.settings.particles) return;
-  const container = $('#auraParticles');
-  const typeConfig = getTypeParticles(aura);
-  
-  particleTimer = setInterval(()=>{
-    if(!currentAura || currentAura.id !== aura.id) return;
-    const p = document.createElement('div');
-    p.className = 'particle';
-    
-    // Use type-specific color
-    p.style.color = typeConfig.color;
-    p.style.background = typeConfig.color;
-    p.style.boxShadow = `0 0 ${typeConfig.glow*0.6}px ${typeConfig.color}`;
-    
-    // Random size within type range
-    const size = typeConfig.size[0] + Math.random() * (typeConfig.size[1] - typeConfig.size[0]);
-    p.style.width = size+'px';
-    p.style.height = size+'px';
-    
-    // Shape-specific styling
-    if(typeConfig.shape === 'flame'){
-      p.style.borderRadius = '50% 50% 50% 0';
-      p.style.transform = 'rotate(-45deg)';
-    } else if(typeConfig.shape === 'drop'){
-      p.style.borderRadius = '50% 50% 50% 0';
-      p.style.transform = 'rotate(180deg)';
-    } else if(typeConfig.shape === 'leaf'){
-      p.style.borderRadius = '0 100% 0 100%';
-    } else if(typeConfig.shape === 'spark'){
-      p.style.borderRadius = '0';
-      p.style.transform = `rotate(${Math.random()*360}deg)`;
-    } else if(typeConfig.shape === 'crystal'){
-      p.style.borderRadius = '2px';
-      p.style.transform = `rotate(${Math.random()*360}deg)`;
-    } else {
-      p.style.borderRadius = '50%';
-    }
-    
-    const startX = 50 + (Math.random()*60-30);
-    const startY = 50 + (Math.random()*60-30);
-    p.style.left = startX+'%';
-    p.style.top = startY+'%';
-    container.appendChild(p);
-    
-    const speed = typeConfig.speed[0] + Math.random() * (typeConfig.speed[1] - typeConfig.speed[0]);
-    const dx = (Math.random()*speed*0.8 - speed*0.4);
-    const dy = -speed*0.5 - Math.random()*speed*0.5;
-    
-    p.animate([
-      { transform:`translate(-50%,-50%) scale(0) rotate(0deg)`, opacity:0 },
-      { transform:`translate(-50%,-50%) scale(1) rotate(${Math.random()*90}deg)`, opacity:.8, offset:0.2 },
-      { transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0) rotate(${Math.random()*180}deg)`, opacity:0 }
-    ], { duration: typeConfig.life+Math.random()*1000, easing:'ease-out' });
-    
-    setTimeout(()=>p.remove(), typeConfig.life+1000);
-  }, 400);
+if(particleTimer) clearInterval(particleTimer);
+if(!state.settings.particles) return;
+const container = $('#auraParticles');
+const typeConfig = getTypeParticles(aura);
+
+particleTimer = setInterval(()=>{
+if(!currentAura || currentAura.id !== aura.id) return;
+const p = document.createElement('div');
+p.className = 'particle';
+
+// Gradient colors
+const useGradient = typeConfig.color2 && Math.random() > 0.4;
+if(useGradient){
+p.style.background = `linear-gradient(${Math.random()*360}deg, ${typeConfig.color}, ${typeConfig.color2})`;
+} else {
+p.style.background = typeConfig.color;
+}
+
+p.style.color = typeConfig.color;
+p.style.boxShadow = `0 0 ${typeConfig.glow*0.7}px ${typeConfig.color}, 0 0 ${typeConfig.glow*1.4}px ${typeConfig.color}60`;
+
+// Random size within type range
+const size = typeConfig.size[0] + Math.random() * (typeConfig.size[1] - typeConfig.size[0]);
+p.style.width = size+'px';
+p.style.height = size+'px';
+
+// Shape-specific advanced styling
+if(typeConfig.shape === 'flame'){
+p.style.borderRadius = '50% 50% 50% 0';
+p.style.transform = `rotate(${Math.random()*60-30}deg)`;
+p.style.filter = `blur(${Math.random()*1.5}px)`;
+} else if(typeConfig.shape === 'drop'){
+p.style.borderRadius = '50% 50% 50% 0';
+p.style.transform = 'rotate(180deg)';
+} else if(typeConfig.shape === 'leaf'){
+p.style.borderRadius = '0 100% 0 100%';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+} else if(typeConfig.shape === 'spark'){
+p.style.borderRadius = '0';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+p.style.clipPath = 'polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%)';
+} else if(typeConfig.shape === 'crystal'){
+p.style.borderRadius = '2px';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+p.style.clipPath = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
+} else if(typeConfig.shape === 'feather'){
+p.style.borderRadius = '50% 50% 50% 0';
+p.style.transform = `rotate(${Math.random()*360}deg) scaleX(0.6)`;
+} else if(typeConfig.shape === 'bubble'){
+p.style.borderRadius = '50%';
+p.style.background = `radial-gradient(circle at 30% 30%, ${typeConfig.color}80, ${typeConfig.color}40)`;
+p.style.border = `1px solid ${typeConfig.color}60`;
+} else if(typeConfig.shape === 'wisp'){
+p.style.borderRadius = '50%';
+p.style.filter = `blur(${1+Math.random()*2}px)`;
+} else if(typeConfig.shape === 'scale'){
+p.style.borderRadius = '50% 50% 0 0';
+p.style.transform = `rotate(${Math.random()*360}deg)`;
+} else if(typeConfig.shape === 'sparkle'){
+p.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)';
+} else if(typeConfig.shape === 'swirl'){
+p.style.borderRadius = '50%';
+p.style.background = `conic-gradient(from ${Math.random()*360}deg, ${typeConfig.color}, ${typeConfig.color2}, ${typeConfig.color})`;
+} else {
+p.style.borderRadius = '50%';
+}
+
+const startX = 50 + (Math.random()*80-40);
+const startY = 50 + (Math.random()*80-40);
+p.style.left = startX+'%';
+p.style.top = startY+'%';
+container.appendChild(p);
+
+const speed = typeConfig.speed[0] + Math.random() * (typeConfig.speed[1] - typeConfig.speed[0]);
+const dx = (Math.random()*speed - speed*0.5);
+const dy = -speed*0.6 - Math.random()*speed*0.4;
+const duration = typeConfig.life + Math.random()*1200;
+
+const keyframes = [];
+
+// Trail effect for ambient particles
+if(typeConfig.trail){
+for(let t=0; t<=1; t+=0.15){
+keyframes.push({
+transform: `translate(calc(-50% + ${dx*t}px), calc(-50% + ${dy*t}px)) scale(${0.3+t*0.9}) rotate(${t*270}deg)`,
+opacity: 0.7-t*0.5,
+offset: t
+});
+}
+} else {
+keyframes.push(
+{ transform:`translate(-50%,-50%) scale(0) rotate(0deg)`, opacity:0 },
+{ transform:`translate(-50%,-50%) scale(1) rotate(${Math.random()*90}deg)`, opacity:.7, offset:0.2 },
+{ transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0) rotate(${Math.random()*180}deg)`, opacity:0 }
+);
+}
+
+p.animate(keyframes, {
+duration: duration,
+easing: 'ease-out'
+});
+
+setTimeout(()=>p.remove(), duration);
+}, 350);
 }
 function showMoneyEarned(amount, isFirst){
   const prefix = isFirst ? '✨ FIRST! ' : '+';
@@ -2411,12 +2590,22 @@ rar.style.color = RARITIES[aura.rarity].color;
 const starsEl = $('#modalStars');
 const order = RARITIES[aura.rarity].order;
 let starCount = 0;
-if(order >= 5) starCount = order - 4; // mythical=1, divine=2, celestial=3, transcendent=4
+let starColor = 'gold';
+
+if(order <= 4) {
+  // Common to Legendary: silver stars (1-5)
+  starCount = order + 1;
+  starColor = 'silver';
+} else {
+  // Mythical to Transcendent: gold stars (1-4)
+  starCount = order - 4;
+  starColor = 'gold';
+}
 
 if(discovered && starCount > 0){
 let starsHTML = '';
 for(let i = 0; i < starCount; i++){
-starsHTML += '<span class="star">★</span>';
+starsHTML += `<span class="star ${starColor}">★</span>`;
 }
 starsEl.innerHTML = starsHTML;
 starsEl.style.display = 'block';
@@ -2658,19 +2847,27 @@ symbol.style.color = accentColor;
 // Calculate star rating based on rarity tier
 const order = RARITIES[aura.rarity].order;
 let starCount = 0;
-if(order >= 5) starCount = order - 4; // mythical=1, divine=2, celestial=3, transcendent=4
+let starColor = 'gold';
+if(order <= 4) {
+  // Common to Legendary: silver stars (1-5)
+  starCount = order + 1;
+  starColor = 'silver';
+} else {
+  // Mythical to Transcendent: gold stars (1-4)
+  starCount = order - 4;
+  starColor = 'gold';
+}
 
-// Display stars
+// Display stars in the cutscene
 const starsEl = $('#cutsceneStars');
 if(starCount > 0){
 let starsHTML = '';
 for(let i = 0; i < starCount; i++){
-starsHTML += '<span class="star">★</span>';
+starsHTML += `<span class="star ${starColor}">★</span>`;
 }
 starsEl.innerHTML = starsHTML;
-starsEl.style.display = 'block';
 } else {
-starsEl.style.display = 'none';
+starsEl.innerHTML = '';
 }
 
 // Set text - use brightest color for perfect readability
@@ -3007,9 +3204,7 @@ function setupSettings(){
     });
   };
 
-  bindRange('#setVol', 'volume', v=>v+'%');
-  bindRange('#setSpeed', 'speed', v=>['Very Slow','Slow','Normal','Fast','Turbo'][v-1]);
-  bindRange('#setAutoDelay', 'autoDelay', v=>v.toFixed(1)+'s');
+bindRange('#setVol', 'volume', v=>v+'%');
 
   const bindToggle = (id, key)=>{
     const el = $(id);
@@ -3025,7 +3220,14 @@ function setupSettings(){
   bindToggle('#setRollSnd', 'rollSnd');
   bindToggle('#setRevealSnd', 'revealSnd');
   bindToggle('#setMute', 'muted');
-  bindToggle('#setAutoStop', 'autoStop');
+// Auto-Stop dropdown
+const autoStopSelect = $('#setAutoStop');
+autoStopSelect.value = s.autoStopAt;
+autoStopSelect.addEventListener('change', e=>{
+s.autoStopAt = parseInt(e.target.value);
+saveState();
+playClickSound();
+});
   bindToggle('#setParticles', 'particles');
   bindToggle('#setFlash', 'flash');
 
