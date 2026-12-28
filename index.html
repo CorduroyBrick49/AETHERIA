@@ -1296,6 +1296,11 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
 0%,100%{transform:scale(1);filter:brightness(1);}
 50%{transform:scale(1.15);filter:brightness(1.3);}
 }
+@keyframes cutsceneReveal{
+0%{filter:grayscale(1) brightness(0.6) drop-shadow(0 0 30px currentColor);}
+50%{filter:grayscale(0.5) brightness(1.2) drop-shadow(0 0 50px currentColor);}
+100%{filter:grayscale(0) brightness(1) drop-shadow(0 0 40px currentColor);}
+}
   .cutscene-particles{
     position:absolute;inset:0;
     pointer-events:none;
@@ -1309,6 +1314,214 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
     background:currentColor;
     box-shadow:0 0 10px currentColor;
   }
+  /* Upgrade Toggles */
+.upgrade-toggles{
+position:fixed;
+bottom:24px;
+left:24px;
+display:flex;
+flex-direction:column;
+gap:10px;
+z-index:50;
+}
+.upgrade-toggle{
+width:64px;
+height:64px;
+border-radius:12px;
+background:rgba(20,24,36,.95);
+border:2px solid var(--line-strong);
+backdrop-filter:blur(12px);
+box-shadow:0 4px 16px rgba(0,0,0,.4);
+cursor:pointer;
+transition:all .2s ease;
+position:relative;
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+.upgrade-toggle:hover:not(.locked):not(.disabled){
+transform:scale(1.05);
+border-color:var(--accent);
+box-shadow:0 6px 20px rgba(108,199,255,.3);
+}
+.upgrade-toggle.locked{
+display:none;
+}
+.upgrade-toggle.disabled{
+filter:grayscale(1) brightness(.5);
+opacity:.6;
+cursor:not-allowed;
+}
+.upgrade-toggle.active{
+border-color:var(--gold);
+box-shadow:0 0 20px rgba(251,191,36,.4), 0 4px 16px rgba(0,0,0,.4);
+}
+.upgrade-toggle.active::before{
+content:"";
+position:absolute;
+inset:0;
+background:radial-gradient(circle at center, rgba(251,191,36,.15), transparent 70%);
+pointer-events:none;
+}
+.upgrade-img{
+width:48px;
+height:48px;
+object-fit:contain;
+filter:drop-shadow(0 0 8px rgba(255,255,255,.3));
+transition:all .3s ease;
+pointer-events:none;
+}
+.upgrade-toggle.active .upgrade-img{
+filter:drop-shadow(0 0 12px rgba(251,191,36,.6));
+animation:upgradeGlow 2s ease-in-out infinite;
+}
+@keyframes upgradeGlow{
+0%,100%{filter:drop-shadow(0 0 12px rgba(251,191,36,.6));}
+50%{filter:drop-shadow(0 0 18px rgba(251,191,36,.8));}
+}
+.upgrade-status{
+position:absolute;
+bottom:2px;
+left:50%;
+transform:translateX(-50%);
+font-size:8px;
+font-weight:700;
+letter-spacing:1px;
+color:var(--text-dim);
+background:rgba(0,0,0,.7);
+padding:1px 4px;
+border-radius:4px;
+pointer-events:none;
+}
+.upgrade-toggle.active .upgrade-status{
+color:var(--gold);
+background:rgba(0,0,0,.8);
+}
+/* Mobile adjustment */
+@media (max-width:720px){
+.upgrade-toggles{bottom:14px;left:14px;}
+.upgrade-toggle{width:56px;height:56px;}
+.upgrade-img{width:40px;height:40px;}
+}
+ /* Roll Feed */
+.roll-feed{
+position:fixed;
+bottom:24px;
+right:24px;
+display:flex;
+flex-direction:column-reverse;
+gap:10px;
+max-height:70vh;
+overflow:hidden;
+pointer-events:none;
+z-index:50;
+}
+.roll-feed-item{
+display:flex;
+align-items:center;
+gap:10px;
+padding:10px 14px;
+background:linear-gradient(135deg, rgba(20,24,36,.92), rgba(13,16,24,.92));
+border:1px solid var(--line-strong);
+border-radius:12px;
+backdrop-filter:blur(16px);
+-webkit-backdrop-filter:blur(16px);
+box-shadow:0 8px 32px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.03) inset;
+min-width:220px;
+max-width:280px;
+position:relative;
+will-change:transform, opacity;
+transform:translateZ(0);
+transition:transform .5s cubic-bezier(.16,1,.3,1), opacity .4s ease;
+}
+.roll-feed-item img{
+width:40px;
+height:40px;
+object-fit:contain;
+filter:drop-shadow(0 0 6px currentColor);
+flex-shrink:0;
+}
+.roll-feed-item .feed-sym{
+width:40px;
+height:40px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:24px;
+filter:drop-shadow(0 0 6px currentColor);
+flex-shrink:0;
+}
+.roll-feed-item .feed-info{
+flex:1;
+min-width:0;
+display:flex;
+flex-direction:column;
+gap:3px;
+}
+.roll-feed-item .feed-name{
+font-size:12px;
+font-weight:700;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+color:var(--text);
+}
+.roll-feed-item .feed-odds{
+font-size:10px;
+color:var(--text-dim);
+font-family:'Courier New',monospace;
+}
+.roll-feed-item.entering{
+animation:feedSlideIn .6s cubic-bezier(.16,1,.3,1) both;
+}
+.roll-feed-item .feed-rarity{
+font-size:9px;
+letter-spacing:1px;
+font-weight:700;
+text-transform:uppercase;
+}
+.roll-feed-item.fly-away{
+animation:feedFlyAway 1.2s cubic-bezier(.4,0,.2,1) forwards;
+pointer-events:none;
+}
+@keyframes feedSlideIn{
+0%{
+opacity:0;
+transform:translateX(40px) scale(.95);
+filter:blur(4px);
+}
+100%{
+opacity:1;
+transform:translateX(0) scale(1);
+filter:blur(0);
+}
+}
+@keyframes feedFlyAway{
+0%{
+opacity:1;
+transform:translate(0,0) scale(1);
+filter:blur(0);
+}
+20%{
+opacity:1;
+transform:translate(calc(-25vw + 100px), calc(-25vh + 30px)) scale(1.05);
+filter:blur(0);
+}
+100%{
+opacity:0;
+transform:translate(calc(-50vw + 140px), calc(-50vh + 50px)) scale(.4);
+filter:blur(8px);
+}
+}
+/* Mobile adjustment */
+@media (max-width:720px){
+.roll-feed{bottom:14px;right:14px;}
+.roll-feed-item{min-width:180px;max-width:220px;padding:8px 12px;}
+.roll-feed-item img,.roll-feed-item .feed-sym{width:32px;height:32px;font-size:20px;}
+.roll-feed-item .feed-name{font-size:11px;}
+.roll-feed-item .feed-odds{font-size:9px;}
+}
   /* Scrollbar */
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-track{background:transparent;}
@@ -1334,7 +1547,7 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
     </nav>
     <div class="stats-mini">
       <div class="stat-pill">Rolls <span class="val" id="hdrRolls">0</span></div>
-      <div class="stat-pill">Pokemon <span class="val" id="hdrFound">0</span>/100</div>
+      <div class="stat-pill">Pokemon <span class="val" id="hdrFound">0</span>/200</div>
         <div class="stat-pill">Money <span class="val" id="hdrMoney">$0</span></div>
     </div>
   </header>
@@ -1382,12 +1595,23 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
   <button class="opt-btn" id="autoBtn"><span class="dot"></span>AUTO</button>
 </div>
       </div>
+      <div class="upgrade-toggles" id="upgradeToggles">
+<div class="upgrade-toggle" id="toggleLuckyEgg" data-upgrade="luckBoost" title="Lucky Egg - Skip Common Pokémon">
+<img src="https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/a6d4624b8e68ec39e40fc675ebf18109f42e9dbb/Images/LuckEgg.png" alt="Lucky Egg" class="upgrade-img">
+<div class="upgrade-status">OFF</div>
+</div>
+<div class="upgrade-toggle" id="toggleShinyCharm" data-upgrade="betterLuckBoost" title="Shiny Charm - Skip Common & Uncommon Pokémon">
+<img src="https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/a6d4624b8e68ec39e40fc675ebf18109f42e9dbb/Images/ShinyCharm.png" alt="Shiny Charm" class="upgrade-img">
+<div class="upgrade-status">OFF</div>
+</div>
+</div>
+<div class="roll-feed" id="rollFeed"></div>
     </section>
 
     <!-- INVENTORY SCREEN -->
     <section class="screen" id="screen-inventory">
       <div class="inv-header">
-        <div class="inv-title">Pokedex <span id="invCount">0/100</span></div>
+        <div class="inv-title">Pokedex <span id="invCount">0/200</span></div>
         <div class="inv-controls">
           <input type="text" class="search-box" id="searchBox" placeholder="Search pokemon..." />
           <button class="filter-btn active" data-filter="all">All</button>
@@ -1415,7 +1639,7 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
           <div class="sub">Gotta catch 'em all!</div>        </div>
         <div class="stat-card">
           <div class="lbl">Discovered</div>
-          <div class="val" id="stDiscovered">0/100</div>
+          <div class="val" id="stDiscovered">0/200</div>
           <div class="sub" id="stPct">0% complete</div>
         </div>
         <div class="stat-card">
@@ -1434,7 +1658,7 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
         <div class="progress-title">Collection Progress</div>
         <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
         <div class="progress-labels">
-          <span id="progLabel">0 / 100 pokemon</span>
+          <span id="progLabel">0 / 200 pokemon</span>
           <span id="progPct">0%</span>
         </div>
       </div>
@@ -1779,6 +2003,125 @@ const AURAS = [
 
   // TRANSCENDENT (1)
 { id:100,name:'Ultra Necrozma',rarity:'transcendent', odds:100000000, sym:'🌟', type:'dragon', c:['#fff176','#f57f17','#1a1a2e'], img:'https://media.tenor.com/2Y3aRkUEeLgAAAAj/ultra-necrozma-sprite-pokemon.gif', desc:'The Blinding One. It radiates overwhelming light and possesses power that eclipses even the creator of the universe.' },
+// ===== NEW POKÉMON (Gen 2-9 additions) =====
+
+// COMMON additions (20)
+{ id:101, name:'Sentret',     rarity:'common', odds:2,    sym:'🦡', type:'normal',   c:['#d4a574','#a67c52','#6b4423'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/sentret.gif', desc:'A very cautious Pokémon.' },
+{ id:102, name:'Hoothoot',    rarity:'common', odds:3,    sym:'🦉', type:'flying',   c:['#bcaaa4','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/hoothoot.gif', desc:'Always stands on one foot.' },
+{ id:103, name:'Ledyba',      rarity:'common', odds:3,    sym:'🐞', type:'bug',      c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ledyba.gif', desc:'Very timid and clumsy.' },
+{ id:104, name:'Spinarak',    rarity:'common', odds:4,    sym:'🕷', type:'bug',      c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/spinarak.gif', desc:'Weaves intricate webs.' },
+{ id:105, name:'Chinchou',    rarity:'common', odds:5,    sym:'🐟', type:'water',    c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/chinchou.gif', desc:'Shoots electricity from its antennae.' },
+{ id:106, name:'Pichu',       rarity:'common', odds:6,    sym:'⚡', type:'electric', c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/pichu.gif', desc:'A baby Pikachu that struggles with electricity.' },
+{ id:107, name:'Cleffa',      rarity:'common', odds:7,    sym:'⭐', type:'fairy',    c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/cleffa.gif', desc:'Appears on shooting stars.' },
+{ id:108, name:'Igglybuff',   rarity:'common', odds:7,    sym:'🎤', type:'fairy',    c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/igglybuff.gif', desc:'Its body is soft and rubbery.' },
+{ id:109, name:'Togepi',      rarity:'common', odds:8,    sym:'🥚', type:'fairy',    c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/togepi.gif', desc:'A symbol of good fortune.' },
+{ id:110, name:'Mareep',      rarity:'common', odds:4,    sym:'🐑', type:'electric', c:['#e0e0e0','#9e9e9e','#616161'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/mareep.gif', desc:'Its fluffy coat stores static electricity.' },
+{ id:111, name:'Hoppip',      rarity:'common', odds:3,    sym:'🌿', type:'grass',    c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/hoppip.gif', desc:'Drifts on the wind.' },
+{ id:112, name:'Sunkern',     rarity:'common', odds:5,    sym:'🌻', type:'grass',    c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/sunkern.gif', desc:'Hides in the shade of leaves.' },
+{ id:113, name:'Snubbull',    rarity:'common', odds:6,    sym:'🐶', type:'fairy',    c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/snubbull.gif', desc:'Actually quite timid.' },
+{ id:114, name:'Qwilfish',    rarity:'common', odds:7,    sym:'🐡', type:'water',    c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/qwilfish.gif', desc:'Its spikes contain poison.' },
+{ id:115, name:'Slugma',      rarity:'common', odds:8,    sym:'🔥', type:'fire',     c:['#ff8a65','#e64a19','#bf360c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/slugma.gif', desc:'Never sleeps — it would die if it did.' },
+{ id:116, name:'Swinub',      rarity:'common', odds:5,    sym:'🐖', type:'ground',   c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/swinub.gif', desc:'Rubbed its snipe on the ground for food.' },
+{ id:117, name:'Remoraid',    rarity:'common', odds:6,    sym:'🐟', type:'water',    c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/remoraid.gif', desc:'Squirts water from its mouth.' },
+{ id:118, name:'Delibird',    rarity:'common', odds:9,    sym:'🎁', type:'ice',      c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/delibird.gif', desc:'Carries food in its tail.' },
+{ id:119, name:'Phanpy',      rarity:'common', odds:7,    sym:'🐘', type:'ground',   c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/phanpy.gif', desc:'Swings its long snout around.' },
+{ id:120, name:'Stantler',    rarity:'common', odds:10,   sym:'🦌', type:'normal',   c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/stantler.gif', desc:'Its antlers change with the seasons.' },
+
+// UNCOMMON additions (20)
+{ id:121, name:'Furret',      rarity:'uncommon', odds:15,  sym:'🦦', type:'normal',   c:['#d4a574','#a67c52','#6b4423'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/furret.gif', desc:'Lives in narrow burrows.' },
+{ id:122, name:'Noctowl',     rarity:'uncommon', odds:18,  sym:'🦉', type:'flying',   c:['#bcaaa4','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/noctowl.gif', desc:'Its eyes can see in complete darkness.' },
+{ id:123, name:'Ledian',      rarity:'uncommon', odds:20,  sym:'🐞', type:'bug',      c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ledian.gif', desc:'Gathers under streetlights.' },
+{ id:124, name:'Ariados',     rarity:'uncommon', odds:22,  sym:'🕸', type:'bug',      c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ariados.gif', desc:'Spits threads to trap prey.' },
+{ id:125, name:'Lanturn',     rarity:'uncommon', odds:25,  sym:'🐠', type:'water',    c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/lanturn.gif', desc:'Its light can shine from deep water.' },
+{ id:126, name:'Togetic',     rarity:'uncommon', odds:28,  sym:'🕊', type:'fairy',    c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/togetic.gif', desc:'Said to bring joy.' },
+{ id:127, name:'Flaaffy',     rarity:'uncommon', odds:22,  sym:'🐑', type:'electric', c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/flaaffy.gif', desc:'Its coat stores lots of electricity.' },
+{ id:128, name:'Skiploom',    rarity:'uncommon', odds:20,  sym:'🌸', type:'grass',    c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/skiploom.gif', desc:'Blooms when warm.' },
+{ id:129, name:'Granbull',    rarity:'uncommon', odds:35,  sym:'🐕', type:'fairy',    c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/granbull.gif', desc:'Actually timid despite its look.' },
+{ id:130, name:'Magcargo',    rarity:'uncommon', odds:40,  sym:'🐌', type:'fire',     c:['#ff8a65','#e64a19','#bf360c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/magcargo.gif', desc:'Its shell is made of hardened magma.' },
+{ id:131, name:'Piloswine',   rarity:'uncommon', odds:38,  sym:'🐗', type:'ice',      c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/piloswine.gif', desc:'Its shaggy coat shields from cold.' },
+{ id:132, name:'Octillery',   rarity:'uncommon', odds:30,  sym:'🐙', type:'water',    c:['#ff8a65','#e64a19','#bf360c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/octillery.gif', desc:'Its tentacles can sucker onto anything.' },
+{ id:133, name:'Mantine',     rarity:'uncommon', odds:35,  sym:'🦋', type:'water',    c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/mantine.gif', desc:'Gracefully glides through the sea.' },
+{ id:134, name:'Donphan',     rarity:'uncommon', odds:45,  sym:'🐘', type:'ground',   c:['#9e9e9e','#616161','#424242'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/donphan.gif', desc:'Its hide is harder than steel.' },
+{ id:135, name:'Hitmontop',   rarity:'uncommon', odds:30,  sym:'🤸', type:'fighting', c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/hitmontop.gif', desc:'Spins at high speed to attack.' },
+{ id:136, name:'Lickitung',   rarity:'uncommon', odds:25,  sym:'👅', type:'normal',   c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/lickitung.gif', desc:'Its tongue is twice its body length.' },
+{ id:137, name:'Weezing',     rarity:'uncommon', odds:28,  sym:'☁', type:'poison',   c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/weezing.gif', desc:'Its twin bodies share one mind.' },
+{ id:138, name:'Kangaskhan',  rarity:'uncommon', odds:50,  sym:'🦘', type:'normal',   c:['#d4a574','#a67c52','#6b4423'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/kangaskhan.gif', desc:'Raises its young in its pouch.' },
+{ id:139, name:'Tauros',      rarity:'uncommon', odds:40,  sym:'🐂', type:'normal',   c:['#6d4c41','#4e342e','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/tauros.gif', desc:'Extremely volatile and quick to anger.' },
+{ id:140, name:'Ditto',       rarity:'uncommon', odds:35,  sym:'🟣', type:'normal',   c:['#ce93d8','#8e24aa','#4a148c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ditto.gif', desc:'Can rearrange its cell structure.' },
+
+// RARE additions (20)
+{ id:141, name:'Ampharos',    rarity:'rare', odds:80,   sym:'🐑', type:'electric', c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ampharos.gif', desc:'Its tail shines like a beacon.' },
+{ id:142, name:'Bellossom',   rarity:'rare', odds:90,   sym:'🌺', type:'grass',    c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/bellossom.gif', desc:'Its petals dance in the sun.' },
+{ id:143, name:'Politoed',    rarity:'rare', odds:100,  sym:'🐸', type:'water',    c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/politoed.gif', desc:'Its song attracts many Pokémon.' },
+{ id:144, name:'Sunflora',    rarity:'rare', odds:110,  sym:'🌻', type:'grass',    c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/sunflora.gif', desc:'Converts sunlight into energy.' },
+{ id:145, name:'Espeon',      rarity:'rare', odds:120,  sym:'🐈', type:'psychic',  c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/espeon.gif', desc:'Its fur is sensitive to air currents.' },
+{ id:146, name:'Umbreon',     rarity:'rare', odds:130,  sym:'🌙', type:'dark',     c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/umbreon.gif', desc:'Evolves from exposure to moonlight.' },
+{ id:147, name:'Murkrow',     rarity:'rare', odds:140,  sym:'🐦', type:'dark',     c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/murkrow.gif', desc:'Feared and loathed by many.' },
+{ id:148, name:'Slowking',    rarity:'rare', odds:160,  sym:'👑', type:'psychic',  c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/slowking.gif', desc:'Every time it yawns, new ideas come.' },
+{ id:149, name:'Misdreavus',  rarity:'rare', odds:150,  sym:'👻', type:'ghost',    c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/misdreavus.gif', desc:'Loves to watch people sleep.' },
+{ id:150, name:'Wobbuffet',   rarity:'rare', odds:175,  sym:'🎭', type:'psychic',  c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/wobbuffet.gif', desc:'Hates light and surprise attacks.' },
+{ id:151, name:'Girafarig',   rarity:'rare', odds:180,  sym:'🦒', type:'psychic',  c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/girafarig.gif', desc:'Its tail has a mind of its own.' },
+{ id:152, name:'Forretress',  rarity:'rare', odds:200,  sym:'🔩', type:'bug',      c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/forretress.gif', desc:'Its entire body is shielded by steel.' },
+{ id:153, name:'Dugtrio',     rarity:'rare', odds:125,  sym:'⛏', type:'ground',   c:['#a1887f','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/dugtrio.gif', desc:'A team of triplets.' },
+{ id:154, name:'Scizor',      rarity:'rare', odds:225,  sym:'🦂', type:'bug',      c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/scizor.gif', desc:'Its pincers have the hardness of steel.' },
+{ id:155, name:'Shuckle',     rarity:'rare', odds:250,  sym:'🐚', type:'rock',     c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/shuckle.gif', desc:'Has the hardest shell of any Pokémon.' },
+{ id:156, name:'Heracross',   rarity:'rare', odds:200,  sym:'🪲', type:'bug',      c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/heracross.gif', desc:'Roams the forest seeking sap.' },
+{ id:157, name:'Sneasel',     rarity:'rare', odds:175,  sym:'🐾', type:'dark',     c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/sneasel.gif', desc:'Lurks in darkness, waiting for prey.' },
+{ id:158, name:'Ursaring',    rarity:'rare', odds:250,  sym:'🐻', type:'normal',   c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ursaring.gif', desc:'Its large arms can strike with one blow.' },
+{ id:159, name:'Skarmory',    rarity:'rare', odds:225,  sym:'🦅', type:'flying',   c:['#cfd8dc','#78909c','#455a64'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/skarmory.gif', desc:'Its wings are like sharp blades.' },
+{ id:160, name:'Houndoom',    rarity:'rare', odds:200,  sym:'🐺', type:'fire',     c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/houndoom.gif', desc:'If its flames enter a wound, the pain is terrible.' },
+
+// EPIC additions (15)
+{ id:161, name:'Kingdra',     rarity:'epic', odds:900,   sym:'🐉', type:'dragon',   c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/kingdra.gif', desc:'Sleeps deep in ocean trenches.' },
+{ id:162, name:'Porygon2',    rarity:'epic', odds:1000,  sym:'🤖', type:'normal',   c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/porygon2.gif', desc:'An upgraded artificial Pokémon.' },
+{ id:163, name:'Blissey',     rarity:'epic', odds:1200,  sym:'😊', type:'normal',   c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/blissey.gif', desc:'Anyone near it feels its joy.' },
+{ id:164, name:'Steelix',     rarity:'epic', odds:1100,  sym:'🐍', type:'rock',     c:['#9e9e9e','#616161','#424242'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/steelix.gif', desc:'Its body is harder than diamond.' },
+{ id:165, name:'Lugia',       rarity:'epic', odds:2500,  sym:'🕊', type:'psychic',  c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/lugia.gif', desc:'Guardian of the seas.' },
+{ id:166, name:'Ho-Oh',       rarity:'epic', odds:2500,  sym:'🔥', type:'fire',     c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ho-oh.gif', desc:'Its feathers glow in seven colors.' },
+{ id:167, name:'Sceptile',    rarity:'epic', odds:1400,  sym:'🦎', type:'grass',    c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/sceptile.gif', desc:'Leaves grow from its body.' },
+{ id:168, name:'Blaziken',    rarity:'epic', odds:1400,  sym:'🔥', type:'fire',     c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/blaziken.gif', desc:'Wrist flames ignite in battle.' },
+{ id:169, name:'Swampert',    rarity:'epic', odds:1400,  sym:'🐊', type:'water',    c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/swampert.gif', desc:'Can swim while towing a large ship.' },
+{ id:170, name:'Gardevoir',   rarity:'epic', odds:1500,  sym:'👗', type:'psychic',  c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/gardevoir.gif', desc:'Will protect its trainer at all costs.' },
+{ id:171, name:'Aggron',      rarity:'epic', odds:1600,  sym:'🦖', type:'rock',     c:['#cfd8dc','#78909c','#455a64'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/aggron.gif', desc:'Claims an entire mountain as territory.' },
+{ id:172, name:'Flygon',      rarity:'epic', odds:1300,  sym:'🐲', type:'dragon',   c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/flygon.gif', desc:'The desert spirit.' },
+{ id:173, name:'Altaria',     rarity:'epic', odds:1200,  sym:'🐦', type:'dragon',   c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/altaria.gif', desc:'Its song echoes across the heavens.' },
+{ id:174, name:'Absol',       rarity:'epic', odds:1800,  sym:'🌙', type:'dark',     c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/absol.gif', desc:'Warns of coming disasters.' },
+{ id:175, name:'Salamence',   rarity:'epic', odds:2000,  sym:'🐲', type:'dragon',   c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/salamence.gif', desc:'Fulfills its dream of flight.' },
+
+// LEGENDARY additions (12)
+{ id:176, name:'Regirock',    rarity:'legendary', odds:30000,  sym:'🪨', type:'rock',    c:['#a1887f','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/regirock.gif', desc:'Its body is made of boulders.' },
+{ id:177, name:'Regice',      rarity:'legendary', odds:30000,  sym:'🧊', type:'ice',     c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/regice.gif', desc:'Its body is made of arctic ice.' },
+{ id:178, name:'Registeel',   rarity:'legendary', odds:30000,  sym:'⚙', type:'normal',  c:['#cfd8dc','#78909c','#455a64'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/registeel.gif', desc:'Harder than any metal.' },
+{ id:179, name:'Regigigas',   rarity:'legendary', odds:75000,  sym:'🗿', type:'normal',  c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/regigigas.gif', desc:'Said to have towed continents.' },
+{ id:180, name:'Cresselia',   rarity:'legendary', odds:40000,  sym:'🌙', type:'psychic', c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/cresselia.gif', desc:'Brings pleasant dreams.' },
+{ id:181, name:'Heatran',     rarity:'legendary', odds:40000,  sym:'🔥', type:'fire',    c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/heatran.gif', desc:'Its blood is like magma.' },
+{ id:182, name:'Giratina',    rarity:'legendary', odds:60000,  sym:'👻', type:'ghost',   c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/giratina.gif', desc:'Banished to the Distortion World.' },
+{ id:183, name:'Tornadus',    rarity:'legendary', odds:35000,  sym:'🌪', type:'flying',  c:['#b3e5fc','#0277bd','#01579b'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/tornadus.gif', desc:'The embodiment of storms.' },
+{ id:184, name:'Thundurus',   rarity:'legendary', odds:35000,  sym:'⚡', type:'electric',c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/thundurus.gif', desc:'The embodiment of thunderstorms.' },
+{ id:185, name:'Reshiram',    rarity:'legendary', odds:80000,  sym:'🐉', type:'fire',    c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/reshiram.gif', desc:'The vast one. Creates a world of truth.' },
+{ id:186, name:'Zekrom',      rarity:'legendary', odds:80000,  sym:'🐉', type:'electric',c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/zekrom.gif', desc:'The ideal one. Creates a world of ideals.' },
+{ id:187, name:'Kyurem',      rarity:'legendary', odds:80000,  sym:'🐲', type:'dragon',  c:['#9e9e9e','#616161','#424242'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/kyurem.gif', desc:'Produces powerful freezing energy.' },
+
+// MYTHICAL additions (8)
+{ id:188, name:'Victini',     rarity:'mythical', odds:300000,   sym:'🐿', type:'psychic', c:['#fff176','#fdd835','#f9a825'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/victini.gif', desc:'Brings victory to its trainer.' },
+{ id:189, name:'Keldeo',      rarity:'mythical', odds:350000,   sym:'🦄', type:'water',   c:['#ff8a65','#e64a19','#bf360c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/keldeo.gif', desc:'The colt Pokémon.' },
+{ id:190, name:'Meloetta',    rarity:'mythical', odds:400000,   sym:'🎵', type:'psychic', c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/meloetta.gif', desc:'Its melodies are heard across the world.' },
+{ id:191, name:'Genesect',    rarity:'mythical', odds:450000,   sym:'🤖', type:'bug',     c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/genesect.gif', desc:'Modified by Team Plasma 300 million years ago.' },
+{ id:192, name:'Diancie',     rarity:'mythical', odds:500000,   sym:'💎', type:'fairy',   c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/x-y/normal/diancie.png', desc:'A sudden transformation of Carbink.' },
+{ id:193, name:'Hoopa',       rarity:'mythical', odds:550000,   sym:'🌀', type:'psychic', c:['#b39ddb','#5e35b1','#311b92'], img:'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/abae6e28-7eb5-4262-8145-4dc4ac179c1d/d9557pm-40cb7248-ccc2-4ee9-a43d-a9b37dfe0914.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9hYmFlNmUyOC03ZWI1LTQyNjItODE0NS00ZGM0YWMxNzljMWQvZDk1NTdwbS00MGNiNzI0OC1jY2MyLTRlZTktYTQzZC1hOWIzN2RmZTA5MTQuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.eVFeVQ9EAKqQcBZoGm-392i7o-3avnN6lskqFD-Bx58', desc:'The Djinn Pokémon. Warps space with its rings.' },
+{ id:194, name:'Volcanion',   rarity:'mythical', odds:600000,   sym:'🌋', type:'fire',    c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/x-y/normal/volcanion.png', desc:'Lets off steam to blow away mountains.' },
+{ id:195, name:'Magearna',    rarity:'mythical', odds:650000,   sym:'⚙', type:'fairy',   c:['#cfd8dc','#78909c','#455a64'], img:'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/e57c0ca5-c162-43e7-b0dc-40f215c30321/dl7zfci-2ad49325-bb8c-4008-b43f-95730d340c00.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9lNTdjMGNhNS1jMTYyLTQzZTctYjBkYy00MGYyMTVjMzAzMjEvZGw3emZjaS0yYWQ0OTMyNS1iYjhjLTQwMDgtYjQzZi05NTczMGQzNDBjMDAuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.kXQqCFdkQ7nXWGpD-QYDW4FUVTXSR4H7ztKecg2hA0U', desc:'An artificial Pokémon from 500 years ago.' },
+
+// DIVINE additions (3)
+{ id:196, name:'Yveltal',     rarity:'divine', odds:3000000,   sym:'🦊', type:'dark',    c:['#ef5350','#c62828','#b71c1c'], img:'https://media.tenor.com/ksrXvJ5a9XEAAAAj/yveltal-pokemon-xy.gif', desc:'Absorbs life energy from living things.' },
+{ id:197, name:'Xerneas',     rarity:'divine', odds:3000000,   sym:'🦌', type:'fairy',   c:['#64b5f6','#1565c0','#0d47a1'], img:'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/54fbd6f3-057d-423a-8e69-91ecaf3b50dc/d7bajhc-69af7a58-0329-4387-b0a9-307b63f0243b.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi81NGZiZDZmMy0wNTdkLTQyM2EtOGU2OS05MWVjYWYzYjUwZGMvZDdiYWpoYy02OWFmN2E1OC0wMzI5LTQzODctYjBhOS0zMDdiNjNmMDI0M2IuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.WI-frGKOYNGMeKb_SFb8LSlmfp_zFdz33SFLsWBrVgI', desc:'Shares eternal life with the forest.' },
+{ id:198, name:'Zygarde',     rarity:'divine', odds:5000000,   sym:'🐍', type:'dragon',  c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/e57c0ca5-c162-43e7-b0dc-40f215c30321/dku8o9y-32be31ab-131f-49f6-973b-dd54f1807de4.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9lNTdjMGNhNS1jMTYyLTQzZTctYjBkYy00MGYyMTVjMzAzMjEvZGt1OG85eS0zMmJlMzFhYi0xMzFmLTQ5ZjYtOTczYi1kZDU0ZjE4MDdkZTQuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.cwbqSt_ZIv0Q5coYc_lz5-cASFRDiyg0ho6JQfV2rgs', desc:'Guardian of the ecosystem.' },
+
+// CELESTIAL addition (1)
+{ id:199, name:'Eternatus',   rarity:'celestial', odds:50000000, sym:'👹', type:'poison',  c:['#b39ddb','#5e35b1','#311b92'], img:'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/f6bd5c70-a260-45dd-926c-8ab80fe8bd4e/ddoecdx-9c00d5ea-ad44-4dd9-a82d-ee233ac35ea0.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9mNmJkNWM3MC1hMjYwLTQ1ZGQtOTI2Yy04YWI4MGZlOGJkNGUvZGRvZWNkeC05YzAwZDVlYS1hZDQ0LTRkZDktYTgyZC1lZTIzM2FjMzVlYTAuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.R7lNBFw8K0ksvIESEMNS_EIz0UhieWvFZEdyYYsx2Hw', desc:'The source of the Dynamax phenomenon.' },
+
+// TRANSCENDENT addition (1)
+{ id:200,name:'Eternatus Eternamax',rarity:'transcendent', odds:100000000, sym:'💥', type:'poison', c:['#b39ddb','#5e35b1','#1a0033'], img:'https://assets.pokestats.gg/pokeapi/v1/pokemon/other/showdown/10190.gif', desc:'The infinite energy form. A being whose power dwarfs even the creator itself.' },
 ];
 // Money rewards by rarity tier
 const MONEY_REWARDS = {
@@ -1825,7 +2168,7 @@ const ACHIEVEMENTS = [
 { id:'celestial',name:'Celestial Catch',        desc:'Roll a Celestial Pokémon',          icon:'🌠', img:'https://img.pokemondb.net/sprites/black-white/normal/arceus.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=7;} },
 { id:'transcendent',name:'The Blinding One',    desc:'Roll Ultra Necrozma',               icon:'🌟', img:'https://media.tenor.com/2Y3aRkUEeLgAAAAj/ultra-necrozma-sprite-pokemon.gif', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=8;} },
 { id:'lucky',    name:'Lucky Egg',              desc:'Luck index above 1.2x',             icon:'🥚', img:'https://img.pokemondb.net/sprites/black-white/normal/chansey.png', check:s=>calcLuck(s)>=1.2 },
-{ id:'complete', name:'Pokédex Complete',       desc:'Discover all 100 Pokémon',          icon:'🏆', img:'https://img.pokemondb.net/sprites/black-white/normal/victini.png', check:s=>s.discovered.size>=100 },
+{ id:'complete', name:'Pokédex Complete',       desc:'Discover all 200 Pokémon',          icon:'🏆', img:'https://img.pokemondb.net/sprites/black-white/normal/victini.png', check:s=>s.discovered.size>=200 },
 ];
 
 // ---------- STATE ----------
@@ -1846,7 +2189,9 @@ volume: 70,
 rollSnd: true,
 revealSnd: true,
 muted: false,
-autoStopAt: 2, // -1 = never, 0 = common, 1 = uncommon, 2 = rare, etc.
+autoStopAt: 2,
+luckBoostEnabled: false,
+shinyCharmEnabled: false,
 particles: true,
 flash: true,
 },
@@ -1898,30 +2243,33 @@ function saveState(){
 // ---------- ROLLING LOGIC ----------
 // Dynamic weight calculation with luck boosts
 function getAuraWeight(aura){
-  const order = RARITIES[aura.rarity].order;
-  
-  // Divine Luck: Prevents rolling Uncommon (order 1) and Common (order 0)
-  if(state.upgrades.betterLuckBoost && order <= 1){
-    return 0;
-  }
-  
-  // Luck Boost: Prevents rolling Common (order 0)
-  if(state.upgrades.luckBoost && order === 0){
-    return 0;
-  }
+const order = RARITIES[aura.rarity].order;
 
-  // Base weight
-  let weight = 1 / aura.odds;
-  
-  // Optional bonus: Still gives a multiplier to higher tiers to make the upgrades feel even better
-  if(state.upgrades.luckBoost && order >= 2){
-    weight *= 2;
-  }
-  if(state.upgrades.betterLuckBoost && order >= 3){
-    weight *= 3;
-  }
-  
-  return weight;
+// Initialize settings if missing
+if(state.settings.luckBoostEnabled === undefined) state.settings.luckBoostEnabled = false;
+if(state.settings.shinyCharmEnabled === undefined) state.settings.shinyCharmEnabled = false;
+
+// Shiny Charm: Skip Common (0) and Uncommon (1)
+if(state.upgrades.betterLuckBoost && state.settings.shinyCharmEnabled && order <= 1){
+return 0;
+}
+
+// Lucky Egg: Skip Common (0)
+if(state.upgrades.luckBoost && state.settings.luckBoostEnabled && order === 0){
+return 0;
+}
+
+// Base weight
+let weight = 1 / aura.odds;
+
+// Bonus multipliers when active
+if(state.upgrades.luckBoost && state.settings.luckBoostEnabled && order >= 2){
+weight *= 2;
+}
+if(state.upgrades.betterLuckBoost && state.settings.shinyCharmEnabled && order >= 3){
+weight *= 3;
+}
+return weight;
 }
 
 function getTotalWeight(){
@@ -2079,7 +2427,106 @@ let isRolling = false;
 let autoRollTimer = null;
 let currentAura = null;
 let particleTimer = null;
+// ---------- UPGRADE TOGGLES ----------
+function updateUpgradeToggles(){
+const luckyEgg = $('#toggleLuckyEgg');
+const shinyCharm = $('#toggleShinyCharm');
 
+// Initialize settings if missing
+if(state.settings.luckBoostEnabled === undefined) state.settings.luckBoostEnabled = false;
+if(state.settings.shinyCharmEnabled === undefined) state.settings.shinyCharmEnabled = false;
+
+// === Lucky Egg ===
+if(state.upgrades.luckBoost){
+luckyEgg.classList.remove('locked');
+luckyEgg.classList.remove('disabled');
+if(state.settings.luckBoostEnabled){
+luckyEgg.classList.add('active');
+luckyEgg.querySelector('.upgrade-status').textContent = 'ON';
+} else {
+luckyEgg.classList.remove('active');
+luckyEgg.querySelector('.upgrade-status').textContent = 'OFF';
+}
+} else {
+luckyEgg.classList.add('locked');
+}
+
+// === Shiny Charm ===
+if(state.upgrades.betterLuckBoost){
+shinyCharm.classList.remove('locked');
+shinyCharm.classList.remove('disabled');
+if(state.settings.shinyCharmEnabled){
+shinyCharm.classList.add('active');
+shinyCharm.querySelector('.upgrade-status').textContent = 'ON';
+} else {
+shinyCharm.classList.remove('active');
+shinyCharm.querySelector('.upgrade-status').textContent = 'OFF';
+}
+} else {
+shinyCharm.classList.add('locked');
+}
+}
+
+function toggleUpgrade(upgradeKey){
+if(!state.upgrades[upgradeKey]) return;
+// Map upgrade keys to their correct setting keys
+const settingMap = {
+luckBoost: 'luckBoostEnabled',
+betterLuckBoost: 'shinyCharmEnabled'
+};
+const settingKey = settingMap[upgradeKey];
+if(!settingKey) return;
+
+// Toggle the setting
+state.settings[settingKey] = !state.settings[settingKey];
+saveState();
+updateUpgradeToggles();
+playClickSound();
+
+const name = upgradeKey === 'luckBoost' ? 'Lucky Egg' : 'Shiny Charm';
+const status = state.settings[settingKey] ? 'enabled' : 'disabled';
+showToast(`${name} ${status}`, 'success');
+}
+// ---------- ROLL FEED ----------
+const MAX_FEED_ITEMS = 6;
+function showRollFeedItem(aura){
+const feed = $('#rollFeed');
+if(!feed) return;
+
+const item = document.createElement('div');
+item.className = 'roll-feed-item';
+item.style.color = aura.c[1];
+item.style.borderColor = aura.c[1] + '60';
+
+let iconHTML;
+if(aura.img){
+iconHTML = `<img src="${aura.img}" alt="${aura.name}" onerror="this.outerHTML='<div class=\\'feed-sym\\'>${aura.sym}</div>'">`;
+} else {
+iconHTML = `<div class="feed-sym">${aura.sym}</div>`;
+}
+
+item.innerHTML = `
+${iconHTML}
+<div class="feed-info">
+<div class="feed-name">${aura.name}</div>
+<div class="feed-rarity" style="color:${RARITIES[aura.rarity].color}">${RARITIES[aura.rarity].label}</div>
+<div class="feed-odds">1 in ${aura.odds.toLocaleString()}</div>
+</div>
+`;
+
+feed.appendChild(item);
+
+// Remove oldest items if over limit
+while(feed.children.length > MAX_FEED_ITEMS){
+feed.removeChild(feed.firstChild);
+}
+
+// Fly away after 2.5s
+setTimeout(()=>{
+item.classList.add('fly-away');
+setTimeout(()=>item.remove(), 1200);
+}, 2500);
+}
    const rollBtn = $('#rollBtn');
   const autoBtn = $('#autoBtn');
 
@@ -2135,16 +2582,16 @@ async function doRoll(){
       else if(order === bestOrder && aura.odds > bestAura.odds) state.bestAuraId = aura.id;
     }
 
-    rollBtn.classList.remove('rolling');
-    $('#auraDisplay').classList.remove('rolling');
-    await revealAura(aura);
-    
-    showMoneyEarned(moneyEarned, isFirstDiscovery);
-    checkAchievements();
-    updateHeader();
-    updateMiniRoller(aura, moneyEarned);
-    refreshActiveScreen();
-    saveState();
+rollBtn.classList.remove('rolling');
+$('#auraDisplay').classList.remove('rolling');
+await revealAura(aura);
+showRollFeedItem(aura);
+showMoneyEarned(moneyEarned, isFirstDiscovery);
+checkAchievements();
+updateHeader();
+updateMiniRoller(aura, moneyEarned);
+refreshActiveScreen();
+saveState();
 
 if(autoRolling){
 const stopThreshold = state.settings.autoStopAt;
@@ -2569,7 +3016,7 @@ if(discovered){
 }
   });
 
-  $('#invCount').textContent = `${state.discovered.size}/100`;
+  $('#invCount').textContent = `${state.discovered.size}/200`;
 }
 
 function openAuraModal(aura){
@@ -2759,8 +3206,8 @@ function calcLuck(s){
 
 function renderStats(){
   $('#stTotalRolls').textContent = state.totalRolls.toLocaleString();
-  $('#stDiscovered').textContent = `${state.discovered.size}/100`;
-  const pct = (state.discovered.size/100*100).toFixed(1);
+  $('#stDiscovered').textContent = `${state.discovered.size}/200`;
+  const pct = (state.discovered.size/200*100).toFixed(1);
   $('#stPct').textContent = `${pct}% complete`;
 
   if(state.bestAuraId){
@@ -2786,7 +3233,7 @@ function renderStats(){
   $('#stLuck').style.color = luck>=1.1 ? 'var(--success)' : luck<0.9 ? 'var(--danger)' : 'var(--text)';
 
   $('#progFill').style.width = pct+'%';
-  $('#progLabel').textContent = `${state.discovered.size} / 100 auras`;
+  $('#progLabel').textContent = `${state.discovered.size} / 200 auras`;
   $('#progPct').textContent = pct+'%';
 
   renderAchievements();
@@ -2863,9 +3310,31 @@ function playCutscene(aura){
     orb.style.background = `radial-gradient(circle at 30% 30%, ${mainColor}, ${accentColor} 60%, ${darkColor})`;
     orb.style.boxShadow = `0 0 80px ${mainColor}, 0 0 120px ${mainColor}80`;
     
-// Set symbol
+// Set symbol as grayed-out Pokémon image that reveals to full color
+symbol.innerHTML = '';
+if(aura.img){
+const img = document.createElement('img');
+img.src = aura.img;
+img.alt = aura.name;
+img.draggable = false;
+img.style.cssText = `
+width:140px;
+height:140px;
+object-fit:contain;
+filter:grayscale(1) brightness(0.6) drop-shadow(0 0 30px ${accentColor});
+animation:cutsceneSymbolSpin 3s linear infinite, cutsceneReveal 2s ease-out 1s forwards;
+pointer-events:none;
+`;
+img.onerror = ()=>{
+symbol.innerHTML = '';
 symbol.textContent = aura.sym;
 symbol.style.color = accentColor;
+};
+symbol.appendChild(img);
+} else {
+symbol.textContent = aura.sym;
+symbol.style.color = accentColor;
+}
 
 // Calculate star rating based on rarity tier
 const order = RARITIES[aura.rarity].order;
@@ -3197,16 +3666,17 @@ $('#shopGrid').addEventListener('click', (e)=>{
   const item = SHOP_ITEMS.find(i=>i.id === itemId);
   if(!item || state.upgrades[itemId]) return;
   
-  if(state.money >= item.cost){
-    state.money -= item.cost;
-    state.upgrades[itemId] = true;
-    saveState();
-    renderShop();
-    updateHeader();
-    updateRollButtons();
-    playEquipSound();
-    showToast(`Purchased: ${item.name}!`, 'success');
-  } else {
+if(state.money >= item.cost){
+state.money -= item.cost;
+state.upgrades[itemId] = true;
+saveState();
+renderShop();
+updateHeader();
+updateRollButtons();
+updateUpgradeToggles();
+playEquipSound();
+showToast(`Purchased: ${item.name}!`, 'success');
+}else {
     showToast('Not enough money!', 'rare');
   }
 });
@@ -3344,6 +3814,7 @@ function init(){
       turboMode = (mode === 'turbo');
       
       updateRollButtons(); // This now handles both the hotbar highlight AND the main button image!
+      updateUpgradeToggles();
       playClickSound();
     });
   });
@@ -3354,6 +3825,13 @@ function init(){
     toggleAutoRoll();
     playClickSound();
   });
+  // Upgrade toggles
+$$('.upgrade-toggle').forEach(toggle => {
+toggle.addEventListener('click', () => {
+const upgradeKey = toggle.dataset.upgrade;
+toggleUpgrade(upgradeKey);
+});
+});
   // Inventory filters
   $$('.filter-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
