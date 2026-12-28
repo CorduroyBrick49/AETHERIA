@@ -837,17 +837,37 @@ filter:drop-shadow(0 0 6px currentColor);
     background:linear-gradient(135deg, rgba(251,191,36,.08), rgba(167,139,250,.05));
     border-color:rgba(251,191,36,.3);
   }
-  .achievement .icon{
-    width:40px;height:40px;border-radius:10px;
-    background:rgba(255,255,255,.05);
-    display:flex;align-items:center;justify-content:center;
-    font-size:20px;
-    flex-shrink:0;
-  }
-  .achievement.unlocked .icon{
-    background:linear-gradient(135deg, var(--gold), #f59e0b);
-    box-shadow:0 0 12px rgba(251,191,36,.4);
-  }
+.achievement .icon{
+width:48px;height:48px;border-radius:10px;
+background:rgba(255,255,255,.05);
+display:flex;align-items:center;justify-content:center;
+font-size:20px;
+flex-shrink:0;
+overflow:hidden;
+position:relative;
+}
+.achievement .icon img{
+width:100%;
+height:100%;
+object-fit:contain;
+padding:4px;
+filter:grayscale(1) brightness(.6);
+transition:all .3s ease;
+}
+.achievement.unlocked .icon{
+background:linear-gradient(135deg, rgba(251,191,36,.15), rgba(167,139,250,.1));
+border:1px solid rgba(251,191,36,.3);
+box-shadow:0 0 12px rgba(251,191,36,.3);
+}
+.achievement.unlocked .icon img{
+filter:none;
+animation:achIconPop .5s ease-out;
+}
+@keyframes achIconPop{
+0%{transform:scale(.5) rotate(-180deg);opacity:0;}
+60%{transform:scale(1.2) rotate(10deg);}
+100%{transform:scale(1) rotate(0);opacity:1;}
+}
   .achievement .info{flex:1;min-width:0;}
   .achievement .name{font-size:13px;font-weight:700;margin-bottom:2px;}
   .achievement .desc{font-size:11px;color:var(--text-dim);}
@@ -1790,22 +1810,22 @@ function calculateMoneyReward(aura, isFirstDiscovery){
 }
 // ---------- ACHIEVEMENTS ----------
 const ACHIEVEMENTS = [
-  { id:'first',    name:'Your Adventure Begins',  desc:'Roll your first Pokémon',           icon:'🎒', check:s=>s.totalRolls>=1 },
-  { id:'hundred',  name:'Pokémon Trainer',        desc:'Reach 100 rolls',                   icon:'🎮', check:s=>s.totalRolls>=100 },
-  { id:'thousand', name:'Veteran Trainer',        desc:'Reach 1,000 rolls',                 icon:'🏅', check:s=>s.totalRolls>=1000 },
-  { id:'tenk',     name:'Pokémon Professor',      desc:'Reach 10,000 rolls',                icon:'🎓', check:s=>s.totalRolls>=10000 },
-  { id:'collector',name:'Pokédex Initiate',       desc:'Discover 10 unique Pokémon',        icon:'📖', check:s=>s.discovered.size>=10 },
-  { id:'hunter',   name:'Pokédex Scholar',        desc:'Discover 25 unique Pokémon',        icon:'🔍', check:s=>s.discovered.size>=25 },
-  { id:'master',   name:'Pokédex Master',         desc:'Discover 50 unique Pokémon',        icon:'👑', check:s=>s.discovered.size>=50 },
-  { id:'rare',     name:'Shiny Hunter',           desc:'Roll a Rare Pokémon',               icon:'✨', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=2;} },
-  { id:'epic',     name:'Elite Encounter',        desc:'Roll an Epic Pokémon',              icon:'⚡', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=3;} },
-  { id:'legendary',name:'Legendary Hunter',       desc:'Roll a Legendary Pokémon',          icon:'🌟', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=4;} },
-  { id:'mythical', name:'Mythical Discovery',     desc:'Roll a Mythical Pokémon',           icon:'🔮', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=5;} },
-  { id:'divine',   name:'Divine Encounter',       desc:'Roll a Divine Pokémon',             icon:'👼', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=6;} },
-  { id:'celestial',name:'Celestial Catch',        desc:'Roll a Celestial Pokémon',          icon:'🌠', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=7;} },
-  { id:'transcendent',name:'The MissingNo.',      desc:'Roll the Transcendent Pokémon',     icon:'❓', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=8;} },
-  { id:'lucky',    name:'Lucky Egg',              desc:'Luck index above 1.2x',             icon:'🥚', check:s=>calcLuck(s)>=1.2 },
-  { id:'complete', name:'Pokédex Complete',       desc:'Discover all 100 Pokémon',          icon:'🏆', check:s=>s.discovered.size>=100 },
+{ id:'first',    name:'Your Adventure Begins',  desc:'Roll your first Pokémon',           icon:'🎒', img:'https://img.pokemondb.net/sprites/black-white/normal/pikachu.png', check:s=>s.totalRolls>=1 },
+{ id:'hundred',  name:'Pokémon Trainer',        desc:'Reach 100 rolls',                   icon:'🎮', img:'https://img.pokemondb.net/sprites/black-white/normal/charizard.png', check:s=>s.totalRolls>=100 },
+{ id:'thousand', name:'Veteran Trainer',        desc:'Reach 1,000 rolls',                 icon:'🏅', img:'https://img.pokemondb.net/sprites/black-white/normal/blastoise.png', check:s=>s.totalRolls>=1000 },
+{ id:'tenk',     name:'Pokémon Professor',      desc:'Reach 10,000 rolls',                icon:'🎓', img:'https://img.pokemondb.net/sprites/black-white/normal/mewtwo.png', check:s=>s.totalRolls>=10000 },
+{ id:'collector',name:'Pokédex Initiate',       desc:'Discover 10 unique Pokémon',        icon:'📖', img:'https://img.pokemondb.net/sprites/black-white/normal/pidgey.png', check:s=>s.discovered.size>=10 },
+{ id:'hunter',   name:'Pokédex Scholar',        desc:'Discover 25 unique Pokémon',        icon:'🔍', img:'https://img.pokemondb.net/sprites/black-white/normal/magnemite.png', check:s=>s.discovered.size>=25 },
+{ id:'master',   name:'Pokédex Master',         desc:'Discover 50 unique Pokémon',        icon:'👑', img:'https://img.pokemondb.net/sprites/black-white/normal/dragonite.png', check:s=>s.discovered.size>=50 },
+{ id:'rare',     name:'Shiny Hunter',           desc:'Roll a Rare Pokémon',               icon:'✨', img:'https://img.pokemondb.net/sprites/black-white/normal/gengar.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=2;} },
+{ id:'epic',     name:'Elite Encounter',        desc:'Roll an Epic Pokémon',              icon:'⚡', img:'https://img.pokemondb.net/sprites/black-white/normal/tyranitar.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=3;} },
+{ id:'legendary',name:'Legendary Hunter',       desc:'Roll a Legendary Pokémon',          icon:'🌟', img:'https://img.pokemondb.net/sprites/black-white/normal/rayquaza.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=4;} },
+{ id:'mythical', name:'Mythical Discovery',     desc:'Roll a Mythical Pokémon',           icon:'🔮', img:'https://img.pokemondb.net/sprites/black-white/normal/mew.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=5;} },
+{ id:'divine',   name:'Divine Encounter',       desc:'Roll a Divine Pokémon',             icon:'👼', img:'https://img.pokemondb.net/sprites/black-white/normal/dialga.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=6;} },
+{ id:'celestial',name:'Celestial Catch',        desc:'Roll a Celestial Pokémon',          icon:'🌠', img:'https://img.pokemondb.net/sprites/black-white/normal/arceus.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=7;} },
+{ id:'transcendent',name:'The Blinding One',    desc:'Roll Ultra Necrozma',               icon:'🌟', img:'https://media.tenor.com/2Y3aRkUEeLgAAAAj/ultra-necrozma-sprite-pokemon.gif', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=8;} },
+{ id:'lucky',    name:'Lucky Egg',              desc:'Luck index above 1.2x',             icon:'🥚', img:'https://img.pokemondb.net/sprites/black-white/normal/chansey.png', check:s=>calcLuck(s)>=1.2 },
+{ id:'complete', name:'Pokédex Complete',       desc:'Discover all 100 Pokémon',          icon:'🏆', img:'https://img.pokemondb.net/sprites/black-white/normal/victini.png', check:s=>s.discovered.size>=100 },
 ];
 
 // ---------- STATE ----------
@@ -2773,21 +2793,24 @@ function renderStats(){
 }
 
 function renderAchievements(){
-  const list = $('#achList');
-  list.innerHTML = '';
-  ACHIEVEMENTS.forEach(ach=>{
-    const unlocked = state.achievements.includes(ach.id);
-    const el = document.createElement('div');
-    el.className = 'achievement' + (unlocked?' unlocked':'');
-    el.innerHTML = `
-      <div class="icon">${ach.icon}</div>
-      <div class="info">
-        <div class="name">${ach.name}</div>
-        <div class="desc">${ach.desc}</div>
-      </div>
-    `;
-    list.appendChild(el);
-  });
+const list = $('#achList');
+list.innerHTML = '';
+ACHIEVEMENTS.forEach(ach=>{
+const unlocked = state.achievements.includes(ach.id);
+const el = document.createElement('div');
+el.className = 'achievement' + (unlocked?' unlocked':'');
+const iconContent = ach.img
+? `<img src="${ach.img}" alt="${ach.name}" onerror="this.outerHTML='${ach.icon}'">`
+: ach.icon;
+el.innerHTML = `
+<div class="icon">${iconContent}</div>
+<div class="info">
+<div class="name">${ach.name}</div>
+<div class="desc">${ach.desc}</div>
+</div>
+`;
+list.appendChild(el);
+});
 }
 
 function checkAchievements(){
