@@ -520,6 +520,7 @@
     transition:all .2s;
     position:relative;
     overflow:hidden;
+    contain: layout style paint;
   }
   .aura-card:hover{
     transform:translateY(-2px);
@@ -909,6 +910,11 @@
     }
     .inv-grid{grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));}
     .search-box{width:140px;}
+    .aura-orb .symbol{font-size:min(120px, 30vw);}
+    .aura-card .sym{height:min(60px, 14vw);}
+    .modal-orb .symbol{font-size:min(80px, 20vw);}
+    .mini-orb-wrap .symbol{font-size:min(40px, 10vw);}
+    .mini-orb-wrap img{width:min(60px, 12vw);height:min(60px, 12vw);}
   }
   /* Mini Roller */
   .mini-roller{
@@ -2026,7 +2032,7 @@ function setAuraVisual(aura, flickering){
   orb.style.boxShadow = `0 0 60px ${aura.c[1]}80, inset 0 0 40px ${aura.c[0]}60`;
 
   // Render symbol (image or text)
-  renderSymbol(orb, aura, '200px');
+  renderSymbol(orb, aura, 'min(200px, 45vw, 45vh)');
 
   glow.style.background = `radial-gradient(circle, ${aura.c[1]}60, transparent 70%)`;
 }
@@ -2263,10 +2269,10 @@ function renderInventory(){
     grid.appendChild(card);
     const symEl = card.querySelector('.sym');
 if(discovered){
-  renderSymbol(symEl, aura, '60px');
-} else {
-  renderSymbol(symEl, aura, '60px');
-  // Apply silhouette effect to whatever was rendered
+  renderSymbol(symEl, aura, '60px', true); // true = use static sprite
+  } else {
+  renderSymbol(symEl, aura, '60px', true); // true = use static sprite
+    // Apply silhouette effect to whatever was rendered
   symEl.style.filter = 'grayscale(1) brightness(.3)';
 }
   });
@@ -2290,10 +2296,10 @@ const modalSym = $('#modalSymbol');
 modalSym.style.color = discovered ? aura.c[0] : '#555';
 if(discovered){
   modalSym.style.filter = 'none'; // Reset any previous grayscale
-  renderSymbol(modalSym, aura, '120px');
-} else {
-  renderSymbol(modalSym, aura, '120px');
-  modalSym.style.filter = 'grayscale(1) brightness(.3)';
+  renderSymbol(modalSym, aura, 'min(120px, 25vw)'); 
+  } else {
+  renderSymbol(modalSym, aura, 'min(120px, 25vw)');
+    modalSym.style.filter = 'grayscale(1) brightness(.3)';
 }
 
   $('#modalName').textContent = discovered ? aura.name : '???';
@@ -2668,7 +2674,7 @@ function updateMiniRoller(aura, moneyEarned){
     img.src = aura.img;
     img.alt = aura.name;
     img.draggable = false;
-    img.style.cssText = 'width:60px;height:60px;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 0 10px currentColor);';
+    img.style.cssText = 'width:min(60px,12vw);height:min(60px,12vw);object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 0 10px currentColor);';
     orb.appendChild(img);
   }else {
     const span = document.createElement('span');
