@@ -274,36 +274,36 @@
   }
   .roll-btn{
     position:relative;
-    width:220px;height:220px;border-radius:50%;
-    background:radial-gradient(circle at 30% 30%, #2a3550, #0f1420);
-    border:3px solid rgba(108,199,255,.3);
+    width:220px;height:220px;
+    border-radius:50%;
+    background:transparent;
+    border:none;
     color:var(--text);
     font-size:32px;font-weight:800;letter-spacing:4px;
-    box-shadow:
-      0 0 60px rgba(108,199,255,.2),
-      inset 0 0 40px rgba(108,199,255,.1),
-      inset 0 -10px 20px rgba(0,0,0,.4);
+    box-shadow:0 0 60px rgba(108,199,255,.2);
     transition:all .15s;
     overflow:hidden;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
   }
-  .roll-btn::before{
-    content:"";position:absolute;inset:0;border-radius:50%;
-    background:conic-gradient(from 0deg, transparent, rgba(108,199,255,.3), transparent, rgba(167,139,250,.3), transparent);
-    animation:spin 6s linear infinite;
-    opacity:.5;
+  .roll-btn-img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    filter:drop-shadow(0 0 20px rgba(108,199,255,.4));
+    transition:all .3s;
+    pointer-events:none;
   }
-  .roll-btn::after{
-    content:"";position:absolute;inset:8px;border-radius:50%;
-    background:radial-gradient(circle at 30% 30%, #1a2238, #0a0d15);
-    z-index:0;
-  }
+
   .roll-btn span{position:relative;z-index:1;}
   .roll-btn:hover{
-    transform:scale(1.03);
-    box-shadow:
-      0 0 80px rgba(108,199,255,.4),
-      inset 0 0 40px rgba(108,199,255,.15),
-      inset 0 -10px 20px rgba(0,0,0,.4);
+    transform:scale(1.05);
+    box-shadow:0 0 80px rgba(108,199,255,.4);
+  }
+  .roll-btn:hover .roll-btn-img{
+    filter:drop-shadow(0 0 30px rgba(108,199,255,.6)) brightness(1.1);
   }
   .roll-btn:active{transform:scale(.97);}
   .roll-btn.rolling{
@@ -318,6 +318,61 @@
   .roll-options{
     display:flex;gap:10px;align-items:center;
     flex-wrap:wrap;justify-content:center;
+  }
+   .hotbar-container{
+    display:flex;
+    gap:4px;
+    padding:6px;
+    background:rgba(0,0,0,.6);
+    border:2px solid #374151;
+    border-radius:8px;
+  }
+  .hotbar-slot{
+    width:48px;
+    height:48px;
+    background:rgba(100,100,100,.4);
+    border:2px solid #555;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .hotbar-slot:hover:not(.locked){
+    background:rgba(150,150,150,.5);
+    border-color:#888;
+  }
+  .hotbar-slot.selected{
+    border-color:#fff;
+    background:rgba(255,255,255,.15);
+    box-shadow:0 0 12px rgba(255,255,255,.3);
+  }
+  .hotbar-slot.locked{
+    opacity:.4;
+    cursor:not-allowed;
+    filter:grayscale(1);
+  }
+  .hotbar-slot.locked::after{
+    content:"🔒";
+    position:absolute;
+    font-size:16px;
+  }
+  .hotbar-icon{
+    width:32px;
+    height:32px;
+    object-fit:contain;
+    pointer-events:none;
+  }
+  .hotbar-key{
+    position:absolute;
+    top:2px;
+    left:4px;
+    font-size:10px;
+    color:rgba(255,255,255,.7);
+    font-family:monospace;
+    pointer-events:none;
   }
   .opt-btn{
     padding:8px 16px;border-radius:8px;
@@ -845,7 +900,7 @@
     .nav-btn{padding:8px 12px;font-size:10px;letter-spacing:0.5px;}
     .stats-mini{display:none;}
     .screen{padding:14px;}
-    .roll-btn{width:180px;height:180px;font-size:24px;}
+    .roll-btn{width:180px;height:180px;}
     .aura-name{font-size:24px;}
     .aura-display{
       width:min(320px, 85vw, 40vh);
@@ -1110,12 +1165,26 @@
         <div class="aura-odds" id="auraOdds"></div>
       </div>
       <div class="roll-controls">
-        <button class="roll-btn" id="rollBtn"><span>ROLL</span></button>
-        <div class="roll-options">
-          <button class="opt-btn" id="fastBtn"><span class="dot"></span>FAST</button>
-          <button class="opt-btn" id="autoBtn"><span class="dot"></span>AUTO</button>
-          <button class="opt-btn" id="turboBtn"><span class="dot"></span>TURBO</button>
-        </div>
+        <button class="roll-btn" id="rollBtn">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Pokebola-pokeball-png-0.png" alt="Poké Ball" class="roll-btn-img">
+</button>
+<div class="roll-options">
+  <div class="hotbar-container">
+    <div class="hotbar-slot selected" id="slot-normal" data-mode="normal" title="Normal Speed">
+      <img src="https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Pokeball.png" alt="Normal" class="hotbar-icon">
+      <span class="hotbar-key">1</span>
+    </div>
+    <div class="hotbar-slot" id="slot-fast" data-mode="fast" title="Fast Roll (Requires Quick Ball)">
+      <img src="https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Greatball.png" alt="Fast" class="hotbar-icon">
+      <span class="hotbar-key">2</span>
+    </div>
+    <div class="hotbar-slot" id="slot-turbo" data-mode="turbo" title="Turbo Roll (Requires Master Ball)">
+      <img src="https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Masterball.png" alt="Turbo" class="hotbar-icon">
+      <span class="hotbar-key">3</span>
+    </div>
+  </div>
+  <button class="opt-btn" id="autoBtn"><span class="dot"></span>AUTO</button>
+</div>
       </div>
     </section>
 
@@ -1810,10 +1879,8 @@ let autoRollTimer = null;
 let currentAura = null;
 let particleTimer = null;
 
-const rollBtn = $('#rollBtn');
-const fastBtn = $('#fastBtn');
-const autoBtn = $('#autoBtn');
-const turboBtn = $('#turboBtn');
+   const rollBtn = $('#rollBtn');
+  const autoBtn = $('#autoBtn');
 
 let fastMode = false;
 let turboMode = false;
@@ -2686,11 +2753,11 @@ function showToast(msg, type=''){
 const SHOP_ITEMS = [
   { 
     id: 'fastRoll', 
-    name: 'Quick Ball', 
+    name: 'Great Ball', 
     desc: 'A specialized Poké Ball that speeds up your hunting. Reduces roll animation time significantly.', 
     cost: 5000, 
     icon: '⚡',
-    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/FastRoll.png'
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Greatball.png'
   },
   { 
     id: 'turboRoll', 
@@ -2698,7 +2765,7 @@ const SHOP_ITEMS = [
     desc: 'The ultimate Poké Ball with instant catch mechanics. Reduces roll animation time to near-zero for maximum grinding efficiency.', 
     cost: 25000, 
     icon: '🚀',
-    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/73ce59d37b214e57458af50a78acefd93ac61a74/Images/TurboRoll.png'
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Masterball.png'
   },
   { 
     id: 'luckBoost', 
@@ -2706,7 +2773,7 @@ const SHOP_ITEMS = [
     desc: 'A special item that brings extraordinary luck. You will no longer encounter Common Pokémon — only Rare and above!', 
     cost: 1000000, 
     icon: '🥚',
-    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/b1f5501c091e6b0b833deb4d2996ea7c2760a85d/Images/LuckBoost.png'
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/a6d4624b8e68ec39e40fc675ebf18109f42e9dbb/Images/LuckEgg.png'
   },
   { 
     id: 'betterLuckBoost', 
@@ -2714,7 +2781,7 @@ const SHOP_ITEMS = [
     desc: 'A mystical charm that attracts the rarest Pokémon. You will no longer encounter Common or Uncommon Pokémon — only Rare and above! Stacks with Lucky Egg.', 
     cost: 5000000, 
     icon: '✨',
-    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/b1f5501c091e6b0b833deb4d2996ea7c2760a85d/Images/DivineLuckBoost.png'
+    img: 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/a6d4624b8e68ec39e40fc675ebf18109f42e9dbb/Images/ShinyCharm.png'
   }
 ];
 
@@ -2846,11 +2913,37 @@ function checkDaily(){
   }
 }
 function updateRollButtons(){
-  fastBtn.classList.toggle('active', fastMode);
-  fastBtn.innerHTML = state.upgrades.fastRoll ? '<span class="dot"></span>FAST' : '<span></span> FAST';
+  const normalSlot = $('#slot-normal');
+  const fastSlot = $('#slot-fast');
+  const turboSlot = $('#slot-turbo');
+  const rollBtnImg = $('.roll-btn-img');
   
-  turboBtn.classList.toggle('active', turboMode);
-  turboBtn.innerHTML = state.upgrades.turboRoll ? '<span class="dot"></span>TURBO' : '<span></span> TURBO';
+  if(!normalSlot || !rollBtnImg) return; // Safety check
+
+  // Reset all selections
+  [normalSlot, fastSlot, turboSlot].forEach(s => s.classList.remove('selected'));
+  
+  // Handle locks
+  if(!state.upgrades.fastRoll) fastSlot.classList.add('locked');
+  else fastSlot.classList.remove('locked');
+  
+  if(!state.upgrades.turboRoll) turboSlot.classList.add('locked');
+  else turboSlot.classList.remove('locked');
+  
+  // Set selected state AND update the main roll button image
+  if(turboMode && state.upgrades.turboRoll){
+    turboSlot.classList.add('selected');
+    rollBtnImg.src = 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Masterball.png';
+    rollBtnImg.alt = 'Master Ball';
+  } else if(fastMode && state.upgrades.fastRoll){
+    fastSlot.classList.add('selected');
+    rollBtnImg.src = 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Greatball.png';
+    rollBtnImg.alt = 'Fast Ball';
+  } else {
+    normalSlot.classList.add('selected');
+    rollBtnImg.src = 'https://raw.githubusercontent.com/CorduroyBrick49/AETHERIA/3686fb6e09d841947abcc548a713d30ccdc6ddb7/Images/Pokeball.png';
+    rollBtnImg.alt = 'Poké Ball';
+  }
 }
 // ---------- INIT ----------
 function init(){
@@ -2865,36 +2958,32 @@ function init(){
     if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
     doRoll();
   });
-
-  // Roll options
-  fastBtn.addEventListener('click', ()=>{
-    if(!state.upgrades.fastRoll){
-      showToast('Fast Roll is locked! Visit the Shop to unlock.', 'rare');
-      return;
-    }
-    fastMode = !fastMode;
-    if(fastMode) turboMode = false;
-    updateRollButtons();
-    playClickSound();
+  // Hotbar Logic
+  const hotbarSlots = $$('.hotbar-slot');
+  
+  hotbarSlots.forEach(slot => {
+    slot.addEventListener('click', () => {
+      const mode = slot.dataset.mode;
+      if (slot.classList.contains('locked')) {
+        if (mode === 'fast') showToast('Quick Ball is locked! Visit the Shop to unlock.', 'rare');
+        if (mode === 'turbo') showToast('Master Ball is locked! Visit the Shop to unlock.', 'rare');
+        return;
+      }
+      
+      fastMode = (mode === 'fast');
+      turboMode = (mode === 'turbo');
+      
+      updateRollButtons(); // This now handles both the hotbar highlight AND the main button image!
+      playClickSound();
+    });
   });
-
-  turboBtn.addEventListener('click', ()=>{
-    if(!state.upgrades.turboRoll){
-      showToast('Turbo Roll is locked! Visit the Shop to unlock.', 'rare');
-      return;
-    }
-    turboMode = !turboMode;
-    if(turboMode) fastMode = false;
-    updateRollButtons();
-    playClickSound();
-  });
+    // Auto Roll button
   autoBtn.addEventListener('click', ()=>{
     initAudio();
     if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
     toggleAutoRoll();
     playClickSound();
   });
-
   // Inventory filters
   $$('.filter-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
@@ -2923,21 +3012,27 @@ function init(){
     }
   });
 
-  // Keyboard
-  document.addEventListener('keydown', e=>{
-    if(e.target.tagName === 'INPUT') return;
-    if(e.code === 'Space'){
-      e.preventDefault();
-      if($('#screen-roll').classList.contains('active')){
-        initAudio();
-        if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
-        doRoll();
-      }
-    }
-    if(e.key === 'Escape'){
-      $('#modalOverlay').classList.remove('show');
-    }
-  });
+   // Keyboard
+   document.addEventListener('keydown', e=>{
+     if(e.target.tagName === 'INPUT') return;
+     
+     // Hotbar number keys
+     if(e.key === '1') $('#slot-normal').click();
+     if(e.key === '2') $('#slot-fast').click();
+     if(e.key === '3') $('#slot-turbo').click();
+
+     if(e.code === 'Space'){
+       e.preventDefault();
+       if($('#screen-roll').classList.contains('active')){
+         initAudio();
+         if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+         doRoll();
+       }
+     }
+     if(e.key === 'Escape'){
+       $('#modalOverlay').classList.remove('show');
+     }
+   });
   // Mini roller events
 
   $('#miniCollapse').addEventListener('click', toggleMiniCollapse);
