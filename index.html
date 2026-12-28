@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>AETHERIA — The Aura Hunt</title>
+<title>Pokemon RNG</title>
 <style>
   :root{
     --bg-0:#07080d;
@@ -81,14 +81,19 @@
   }
   .logo-mark{
     width:32px;height:32px;border-radius:50%;
-    background:conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
-    box-shadow:0 0 20px rgba(108,199,255,.5);
+    background:linear-gradient(180deg, #ef4444 0%, #ef4444 48%, #1f2937 48%, #1f2937 52%, #ffffff 52%, #ffffff 100%);
+    border:2px solid #1f2937;
+    box-shadow:0 0 20px rgba(239,68,68,.5);
     animation:spin 8s linear infinite;
     position:relative;
   }
   .logo-mark::after{
-    content:"";position:absolute;inset:4px;border-radius:50%;
-    background:var(--bg-1);
+    content:"";position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:10px;height:10px;border-radius:50%;
+    background:#ffffff;
+    border:2px solid #1f2937;
+    box-shadow:0 0 4px rgba(255,255,255,.8);
   }
   @keyframes spin{to{transform:rotate(360deg)}}
   .logo-text{
@@ -1066,7 +1071,7 @@
   <header class="header">
     <div class="logo">
       <div class="logo-mark"></div>
-      <div class="logo-text">AETHERIA</div>
+      <div class="logo-text">Pokemon RNG</div>
     </div>
     <nav class="nav">
       <button class="nav-btn active" data-screen="roll">ROLL</button>
@@ -1078,7 +1083,7 @@
     </nav>
     <div class="stats-mini">
       <div class="stat-pill">Rolls <span class="val" id="hdrRolls">0</span></div>
-      <div class="stat-pill">Auras <span class="val" id="hdrFound">0</span>/100</div>
+      <div class="stat-pill">Pokemon <span class="val" id="hdrFound">0</span>/100</div>
         <div class="stat-pill">Money <span class="val" id="hdrMoney">$0</span></div>
     </div>
   </header>
@@ -1117,9 +1122,9 @@
     <!-- INVENTORY SCREEN -->
     <section class="screen" id="screen-inventory">
       <div class="inv-header">
-        <div class="inv-title">Collection <span id="invCount">0/100</span></div>
+        <div class="inv-title">Pokedex <span id="invCount">0/100</span></div>
         <div class="inv-controls">
-          <input type="text" class="search-box" id="searchBox" placeholder="Search auras..." />
+          <input type="text" class="search-box" id="searchBox" placeholder="Search pokemon..." />
           <button class="filter-btn active" data-filter="all">All</button>
           <button class="filter-btn" data-filter="discovered">Found</button>
           <button class="filter-btn" data-filter="undiscovered">Missing</button>
@@ -1142,15 +1147,14 @@
         <div class="stat-card">
           <div class="lbl">Total Rolls</div>
           <div class="val" id="stTotalRolls">0</div>
-          <div class="sub">Keep rolling, seeker</div>
-        </div>
+          <div class="sub">Gotta catch 'em all!</div>        </div>
         <div class="stat-card">
           <div class="lbl">Discovered</div>
           <div class="val" id="stDiscovered">0/100</div>
           <div class="sub" id="stPct">0% complete</div>
         </div>
         <div class="stat-card">
-          <div class="lbl">Rarest Aura</div>
+          <div class="lbl">Rarest Pokemon</div>
           <div class="val" id="stRarest" style="font-size:18px;">—</div>
           <div class="sub" id="stRarestOdds"></div>
         </div>
@@ -1165,7 +1169,7 @@
         <div class="progress-title">Collection Progress</div>
         <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
         <div class="progress-labels">
-          <span id="progLabel">0 / 100 auras</span>
+          <span id="progLabel">0 / 100 pokemon</span>
           <span id="progPct">0%</span>
         </div>
       </div>
@@ -1234,7 +1238,7 @@
       <div class="settings-section">
         <div class="settings-title">Visuals</div>
         <div class="setting-row">
-          <div class="setting-label">Particles<span class="hint">Ambient aura particles</span></div>
+          <div class="setting-label">Particles<span class="hint">Ambient Pokemon particles</span></div>
           <div class="setting-control">
             <div class="toggle on" id="setParticles"></div>
           </div>
@@ -1250,7 +1254,7 @@
       <div class="settings-section">
         <div class="settings-title">Data</div>
         <div class="setting-row">
-          <div class="setting-label">Reset Progress<span class="hint">Erase all auras, stats, and settings</span></div>
+          <div class="setting-label">Reset Progress<span class="hint">Erase all Pokemon, stats, and settings</span></div>
           <div class="setting-control">
             <button class="danger-btn" id="resetBtn">Reset All</button>
           </div>
@@ -1534,22 +1538,22 @@ function calculateMoneyReward(aura, isFirstDiscovery){
 }
 // ---------- ACHIEVEMENTS ----------
 const ACHIEVEMENTS = [
-  { id:'first',    name:'First Steps',      desc:'Roll your first aura',        icon:'🎲', check:s=>s.totalRolls>=1 },
-  { id:'hundred',  name:'Century',          desc:'Reach 100 rolls',             icon:'💯', check:s=>s.totalRolls>=100 },
-  { id:'thousand', name:'Dedicated Seeker', desc:'Reach 1,000 rolls',           icon:'🎯', check:s=>s.totalRolls>=1000 },
-  { id:'tenk',     name:'Obsessed',         desc:'Reach 10,000 rolls',          icon:'🔥', check:s=>s.totalRolls>=10000 },
-  { id:'collector',name:'Collector',        desc:'Discover 10 unique auras',    icon:'📚', check:s=>s.discovered.size>=10 },
-  { id:'hunter',   name:'Aura Hunter',      desc:'Discover 25 unique auras',    icon:'🏹', check:s=>s.discovered.size>=25 },
-  { id:'master',   name:'Aura Master',      desc:'Discover 50 unique auras',    icon:'👑', check:s=>s.discovered.size>=50 },
-  { id:'rare',     name:'Rare Find',        desc:'Roll a Rare aura',            icon:'💎', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=2;} },
-  { id:'epic',     name:'Epic Moment',      desc:'Roll an Epic aura',           icon:'⚡', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=3;} },
-  { id:'legendary',name:'Legendary!',       desc:'Roll a Legendary aura',       icon:'🌟', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=4;} },
-  { id:'mythical', name:'Mythical!',        desc:'Roll a Mythical aura',        icon:'🔮', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=5;} },
-  { id:'divine',   name:'Divine!',          desc:'Roll a Divine aura',          icon:'✨', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=6;} },
-  { id:'celestial',name:'Celestial!',       desc:'Roll a Celestial aura',       icon:'🌠', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=7;} },
-  { id:'transcendent',name:'Transcendent!', desc:'Roll the Transcendent aura',  icon:'💫', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=8;} },
-  { id:'lucky',    name:'Fortune\'s Favor', desc:'Luck index above 1.2x',       icon:'🍀', check:s=>calcLuck(s)>=1.2 },
-  { id:'complete', name:'Completionist',    desc:'Discover all 100 auras',      icon:'🏆', check:s=>s.discovered.size>=100 },
+  { id:'first',    name:'Your Adventure Begins',  desc:'Roll your first Pokémon',           icon:'🎒', check:s=>s.totalRolls>=1 },
+  { id:'hundred',  name:'Pokémon Trainer',        desc:'Reach 100 rolls',                   icon:'🎮', check:s=>s.totalRolls>=100 },
+  { id:'thousand', name:'Veteran Trainer',        desc:'Reach 1,000 rolls',                 icon:'🏅', check:s=>s.totalRolls>=1000 },
+  { id:'tenk',     name:'Pokémon Professor',      desc:'Reach 10,000 rolls',                icon:'🎓', check:s=>s.totalRolls>=10000 },
+  { id:'collector',name:'Pokédex Initiate',       desc:'Discover 10 unique Pokémon',        icon:'📖', check:s=>s.discovered.size>=10 },
+  { id:'hunter',   name:'Pokédex Scholar',        desc:'Discover 25 unique Pokémon',        icon:'🔍', check:s=>s.discovered.size>=25 },
+  { id:'master',   name:'Pokédex Master',         desc:'Discover 50 unique Pokémon',        icon:'👑', check:s=>s.discovered.size>=50 },
+  { id:'rare',     name:'Shiny Hunter',           desc:'Roll a Rare Pokémon',               icon:'✨', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=2;} },
+  { id:'epic',     name:'Elite Encounter',        desc:'Roll an Epic Pokémon',              icon:'⚡', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=3;} },
+  { id:'legendary',name:'Legendary Hunter',       desc:'Roll a Legendary Pokémon',          icon:'🌟', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=4;} },
+  { id:'mythical', name:'Mythical Discovery',     desc:'Roll a Mythical Pokémon',           icon:'🔮', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=5;} },
+  { id:'divine',   name:'Divine Encounter',       desc:'Roll a Divine Pokémon',             icon:'👼', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=6;} },
+  { id:'celestial',name:'Celestial Catch',        desc:'Roll a Celestial Pokémon',          icon:'🌠', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=7;} },
+  { id:'transcendent',name:'The MissingNo.',      desc:'Roll the Transcendent Pokémon',     icon:'❓', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=8;} },
+  { id:'lucky',    name:'Lucky Egg',              desc:'Luck index above 1.2x',             icon:'🥚', check:s=>calcLuck(s)>=1.2 },
+  { id:'complete', name:'Pokédex Complete',       desc:'Discover all 100 Pokémon',          icon:'🏆', check:s=>s.discovered.size>=100 },
 ];
 
 // ---------- STATE ----------
@@ -2238,7 +2242,7 @@ if(discovered){
   rar.style.color = RARITIES[aura.rarity].color;
 
   $('#modalOdds').textContent = discovered ? `1 in ${aura.odds.toLocaleString()}` : 'Not yet discovered';
-  $('#modalDesc').textContent = discovered ? aura.desc : 'Roll to reveal this aura\'s story.';
+  $('#modalDesc').textContent = discovered ? aura.desc : 'Roll to catch this Pokémon.';
 
   const count = state.counts.get(aura.id) || 0;
   const last = state.lastRolled.get(aura.id);
@@ -2276,7 +2280,7 @@ if(discovered){
     equipBtn.onclick = ()=>{
       if(state.equipped === aura.id){
         state.equipped = null;
-        showToast('Aura unequipped');
+        showToast('Pokemon unequipped');
       } else {
         state.equipped = aura.id;
         playEquipSound();
