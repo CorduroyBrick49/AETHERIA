@@ -1349,7 +1349,7 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
     </nav>
     <div class="stats-mini">
       <div class="stat-pill">Rolls <span class="val" id="hdrRolls">0</span></div>
-      <div class="stat-pill">Pokemon <span class="val" id="hdrFound">0</span>/200</div>
+      <div class="stat-pill">Pokemon <span class="val" id="hdrFound">0</span>/300</div>
         <div class="stat-pill">Money <span class="val" id="hdrMoney">$0</span></div>
     </div>
   </header>
@@ -1402,7 +1402,7 @@ text-shadow:0 0 20px #cbd5e1, 0 0 40px #94a3b8;
     <!-- INVENTORY SCREEN -->
     <section class="screen" id="screen-inventory">
       <div class="inv-header">
-        <div class="inv-title">Pokedex <span id="invCount">0/200</span></div>
+        <div class="inv-title">Pokedex <span id="invCount">0/300</span></div>
         <div class="inv-controls">
           <input type="text" class="search-box" id="searchBox" placeholder="Search pokemon..." />
           <button class="filter-btn active" data-filter="all">All</button>
@@ -1913,6 +1913,115 @@ const AURAS = [
 
 // TRANSCENDENT addition (1)
 { id:200,name:'Eternatus Eternamax',rarity:'transcendent', odds:100000000, sym:'💥', type:'poison', c:['#b39ddb','#5e35b1','#1a0033'], img:'https://assets.pokestats.gg/pokeapi/v1/pokemon/other/showdown/10190.gif', desc:'The infinite energy form. A being whose power dwarfs even the creator itself.' },
+// ===== GEN 3 POKÉMON (IDs 201-225) - COMMON =====
+{ id:201, name:'Treecko', rarity:'common', odds:2, sym:'🦎', type:'grass', c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/treecko.gif', desc:'It makes its nest in a tree branch.' },
+{ id:202, name:'Torchic', rarity:'common', odds:2, sym:'🐥', type:'fire', c:['#ff8a65','#e64a19','#bf360c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/torchic.gif', desc:'It has a flame sac inside its body.' },
+{ id:203, name:'Mudkip', rarity:'common', odds:2, sym:'🐟', type:'water', c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/mudkip.gif', desc:'The fin on its head acts as radar.' },
+{ id:204, name:'Poochyena', rarity:'common', odds:3, sym:'🐺', type:'dark', c:['#616161','#424242','#212121'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/poochyena.gif', desc:'It chases down prey in a pack.' },
+{ id:205, name:'Wurmple', rarity:'common', odds:3, sym:'🐛', type:'bug', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/wurmple.gif', desc:'Using its tail, it can sense its surroundings.' },
+{ id:206, name:'Ralts', rarity:'common', odds:4, sym:'🧚', type:'psychic', c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/ralts.gif', desc:'It senses the emotions of people.' },
+{ id:207, name:'Shroomish', rarity:'common', odds:4, sym:'🍄', type:'grass', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/shroomish.gif', desc:'It scatters toxic spores from its cap.' },
+{ id:208, name:'Slakoth', rarity:'common', odds:5, sym:'🦥', type:'normal', c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/slakoth.gif', desc:'It sleeps for 20 hours a day.' },
+{ id:209, name:'Nincada', rarity:'common', odds:5, sym:'🐛', type:'bug', c:['#bcaaa4','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/nincada.gif', desc:'It lives underground for many years.' },
+{ id:210, name:'Aron', rarity:'common', odds:6, sym:'🦏', type:'rock', c:['#9e9e9e','#616161','#424242'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/aron.gif', desc:'It eats iron ore to build its body.' },
+{ id:211, name:'Electrike', rarity:'common', odds:6, sym:'🐕', type:'electric', c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/electrike.gif', desc:'It generates electricity from its fur.' },
+{ id:212, name:'Roselia', rarity:'common', odds:7, sym:'🌹', type:'grass', c:['#f48fb1','#c2185b','#880e4f'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/roselia.gif', desc:'Its thorns contain a toxic liquid.' },
+{ id:213, name:'Gulpin', rarity:'common', odds:7, sym:'🟢', type:'poison', c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/gulpin.gif', desc:'Its body is mostly made of stomach.' },
+{ id:214, name:'Numel', rarity:'common', odds:8, sym:'🐪', type:'ground', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/numel.gif', desc:'It carries magma in its hump.' },
+{ id:215, name:'Spoink', rarity:'common', odds:8, sym:'🐷', type:'psychic', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/spoink.gif', desc:'It bounces around on its tail.' },
+{ id:216, name:'Trapinch', rarity:'common', odds:9, sym:'🐜', type:'ground', c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/trapinch.gif', desc:'It digs pits in the desert.' },
+{ id:217, name:'Cacnea', rarity:'common', odds:9, sym:'🌵', type:'grass', c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/cacnea.gif', desc:'It lives in arid deserts.' },
+{ id:218, name:'Swablu', rarity:'common', odds:10, sym:'🐦', type:'flying', c:['#b3e5fc','#0277bd','#01579b'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/swablu.gif', desc:'Its wings are like fluffy cotton.' },
+{ id:219, name:'Zangoose', rarity:'common', odds:10, sym:'🐾', type:'normal', c:['#eceff1','#b0bec5','#78909c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/zangoose.gif', desc:'It has a bitter rivalry with Seviper.' },
+{ id:220, name:'Seviper', rarity:'common', odds:10, sym:'🐍', type:'poison', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/seviper.gif', desc:'Its sword tail is coated with poison.' },
+{ id:221, name:'Barboach', rarity:'common', odds:10, sym:'🐟', type:'water', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/barboach.gif', desc:'It lives in muddy waters.' },
+{ id:222, name:'Corphish', rarity:'common', odds:10, sym:'🦞', type:'water', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/corphish.gif', desc:'Its pincers are strong and sharp.' },
+{ id:223, name:'Baltoy', rarity:'common', odds:10, sym:'🗿', type:'ground', c:['#d7ccc8','#8d6e63','#4e342e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/baltoy.gif', desc:'It spins on its one foot.' },
+{ id:224, name:'Feebas', rarity:'common', odds:10, sym:'🐟', type:'water', c:['#bcaaa4','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/feebas.gif', desc:'It is ragged and ignored.' },
+{ id:225, name:'Shuppet', rarity:'common', odds:10, sym:'👻', type:'ghost', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/shuppet.gif', desc:'It feeds on dark emotions.' },
+
+// ===== GEN 3-4 POKÉMON (IDs 226-245) - UNCOMMON =====
+{ id:226, name:'Duskull', rarity:'uncommon', odds:15, sym:'💀', type:'ghost', c:['#bcaaa4','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/duskull.gif', desc:'It wanders through walls.' },
+{ id:227, name:'Snorunt', rarity:'uncommon', odds:15, sym:'❄', type:'ice', c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/snorunt.gif', desc:'It lives in snowy regions.' },
+{ id:228, name:'Spheal', rarity:'uncommon', odds:18, sym:'🦭', type:'ice', c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/spheal.gif', desc:'It rolls around on ice floes.' },
+{ id:229, name:'Relicanth', rarity:'uncommon', odds:20, sym:'🐟', type:'water', c:['#78909c','#455a64','#263238'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/relicanth.gif', desc:'A living fossil from deep waters.' },
+{ id:230, name:'Metang', rarity:'uncommon', odds:22, sym:'⚙', type:'psychic', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/metang.gif', desc:'Two Beldum fused together.' },
+{ id:231, name:'Turtwig', rarity:'uncommon', odds:25, sym:'🐢', type:'grass', c:['#66bb6a','#2e7d32','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/turtwig.gif', desc:'Its shell is made of soil.' },
+{ id:232, name:'Chimchar', rarity:'uncommon', odds:25, sym:'🐒', type:'fire', c:['#ff8a65','#e64a19','#bf360c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/chimchar.gif', desc:'Its tail burns when excited.' },
+{ id:233, name:'Piplup', rarity:'uncommon', odds:28, sym:'🐧', type:'water', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/piplup.gif', desc:'It is proud and hard to tame.' },
+{ id:234, name:'Starly', rarity:'uncommon', odds:30, sym:'🐦', type:'flying', c:['#bcaaa4','#6d4c41','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/starly.gif', desc:'It flies in flocks.' },
+{ id:235, name:'Bidoof', rarity:'uncommon', odds:30, sym:'🦫', type:'normal', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/bidoof.gif', desc:'It gnaws on anything.' },
+{ id:236, name:'Shinx', rarity:'uncommon', odds:35, sym:'🦁', type:'electric', c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/shinx.gif', desc:'It generates electricity from its fur.' },
+{ id:237, name:'Budew', rarity:'uncommon', odds:35, sym:'🌱', type:'grass', c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/budew.gif', desc:'It closes its bud in cold weather.' },
+{ id:238, name:'Cranidos', rarity:'uncommon', odds:40, sym:'🦖', type:'rock', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/cranidos.gif', desc:'It lived in jungles long ago.' },
+{ id:239, name:'Shieldon', rarity:'uncommon', odds:40, sym:'🛡', type:'rock', c:['#9e9e9e','#616161','#424242'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/shieldon.gif', desc:'Its face is shield-like.' },
+{ id:240, name:'Burmy', rarity:'uncommon', odds:45, sym:'🐛', type:'bug', c:['#aed581','#33691e','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/burmy.gif', desc:'It wears a cloak of leaves.' },
+{ id:241, name:'Combee', rarity:'uncommon', odds:45, sym:'🐝', type:'bug', c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/combee.gif', desc:'Three Pokémon joined as one.' },
+{ id:242, name:'Buizel', rarity:'uncommon', odds:50, sym:'🦦', type:'water', c:['#ff8a65','#e64a19','#bf360c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/buizel.gif', desc:'It has a flotation sac.' },
+{ id:243, name:'Cherubi', rarity:'uncommon', odds:50, sym:'🍒', type:'grass', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/cherubi.gif', desc:'The small ball holds nutrients.' },
+{ id:244, name:'Drifloon', rarity:'uncommon', odds:50, sym:'🎈', type:'ghost', c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/drifloon.gif', desc:'It floats on wind currents.' },
+{ id:245, name:'Stunky', rarity:'uncommon', odds:50, sym:'🦨', type:'poison', c:['#616161','#424242','#212121'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/stunky.gif', desc:'It sprays a foul liquid.' },
+// ===== GEN 4 POKÉMON (IDs 246-265) - RARE =====
+{ id:246, name:'Bronzor', rarity:'rare', odds:80, sym:'🪞', type:'psychic', c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/bronzor.gif', desc:'It appears in ancient ruins.' },
+{ id:247, name:'Bonsly', rarity:'rare', odds:90, sym:'🌱', type:'rock', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/bonsly.gif', desc:'It prefers arid environments.' },
+{ id:248, name:'Happiny', rarity:'rare', odds:100, sym:'🥚', type:'normal', c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/happiny.gif', desc:'It carries a white stone.' },
+{ id:249, name:'Chatot', rarity:'rare', odds:110, sym:'🦜', type:'flying', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/chatot.gif', desc:'It mimics the cries of others.' },
+{ id:250, name:'Gible', rarity:'rare', odds:120, sym:'🦈', type:'dragon', c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/gible.gif', desc:'It nests in small holes.' },
+{ id:251, name:'Munchlax', rarity:'rare', odds:130, sym:'🍔', type:'normal', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/munchlax.gif', desc:'It eats anything.' },
+{ id:252, name:'Riolu', rarity:'rare', odds:140, sym:'🐕', type:'fighting', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/riolu.gif', desc:'It uses aura to communicate.' },
+{ id:253, name:'Croagunk', rarity:'rare', odds:150, sym:'🐸', type:'poison', c:['#64b5f6','#1565c0','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/croagunk.gif', desc:'Its cheeks contain poison.' },
+{ id:254, name:'Finneon', rarity:'rare', odds:160, sym:'🐟', type:'water', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/finneon.gif', desc:'Its wing-like fins glow.' },
+{ id:255, name:'Snover', rarity:'rare', odds:170, sym:'🌲', type:'ice', c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/snover.gif', desc:'It lives in snowy mountains.' },
+{ id:256, name:'Weavile', rarity:'rare', odds:180, sym:'🐾', type:'dark', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/weavile.gif', desc:'It hunts in packs.' },
+{ id:257, name:'Magnezone', rarity:'rare', odds:190, sym:'🧲', type:'electric', c:['#78909c','#455a64','#263238'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/magnezone.gif', desc:'It emits strong magnetism.' },
+{ id:258, name:'Lickilicky', rarity:'rare', odds:200, sym:'👅', type:'normal', c:['#f8bbd0','#ec407a','#ad1457'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/lickilicky.gif', desc:'Its tongue is twice as long.' },
+{ id:259, name:'Rhyperior', rarity:'rare', odds:210, sym:'🦏', type:'ground', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/rhyperior.gif', desc:'It fires rocks from its holes.' },
+{ id:260, name:'Tangrowth', rarity:'rare', odds:220, sym:'🌿', type:'grass', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/tangrowth.gif', desc:'Its arms are made of vines.' },
+{ id:261, name:'Electivire', rarity:'rare', odds:230, sym:'⚡', type:'electric', c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/electivire.gif', desc:'It pushes its tails into foes.' },
+{ id:262, name:'Magmortar', rarity:'rare', odds:240, sym:'🔥', type:'fire', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/magmortar.gif', desc:'It fires fireballs from its arms.' },
+{ id:263, name:'Togekiss', rarity:'rare', odds:250, sym:'🕊', type:'fairy', c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/togekiss.gif', desc:'It shares blessings.' },
+{ id:264, name:'Yanmega', rarity:'rare', odds:260, sym:'🪰', type:'bug', c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/yanmega.gif', desc:'It beats its wings loudly.' },
+{ id:265, name:'Leafeon', rarity:'rare', odds:270, sym:'🍃', type:'grass', c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/leafeon.gif', desc:'It photosynthesizes.' },
+// ===== GEN 4 POKÉMON (IDs 266-280) - EPIC =====
+{ id:266, name:'Glaceon', rarity:'epic', odds:1200, sym:'❄', type:'ice', c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/glaceon.gif', desc:'It lowers its body heat.' },
+{ id:267, name:'Gliscor', rarity:'epic', odds:1300, sym:'🦂', type:'ground', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/gliscor.gif', desc:'It glides silently.' },
+{ id:268, name:'Mamoswine', rarity:'epic', odds:1400, sym:'🐗', type:'ice', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/mamoswine.gif', desc:'Its tusks are made of ice.' },
+{ id:269, name:'Porygon-Z', rarity:'epic', odds:1500, sym:'🤖', type:'normal', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/porygon-z.gif', desc:'An upgraded virtual Pokémon.' },
+{ id:270, name:'Gallade', rarity:'epic', odds:1500, sym:'⚔', type:'psychic', c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/gallade.gif', desc:'Its arms are blades.' },
+{ id:271, name:'Probopass', rarity:'epic', odds:1600, sym:'🧲', type:'rock', c:['#78909c','#455a64','#263238'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/probopass.gif', desc:'It controls small noses.' },
+{ id:272, name:'Dusknoir', rarity:'epic', odds:1700, sym:'👻', type:'ghost', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/dusknoir.gif', desc:'It is a antenna for spirits.' },
+{ id:273, name:'Froslass', rarity:'epic', odds:1800, sym:'❄', type:'ice', c:['#b3e5fc','#0277bd','#01579b'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/froslass.gif', desc:'It freezes foes with its breath.' },
+{ id:274, name:'Rotom', rarity:'epic', odds:1900, sym:'⚡', type:'electric', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/rotom.gif', desc:'Its body is made of plasma.' },
+{ id:275, name:'Uxie', rarity:'epic', odds:2000, sym:'🧠', type:'psychic', c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/uxie.gif', desc:'The being of knowledge.' },
+{ id:276, name:'Mesprit', rarity:'epic', odds:2000, sym:'💗', type:'psychic', c:['#f48fb1','#c2185b','#880e4f'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/mesprit.gif', desc:'The being of emotion.' },
+{ id:277, name:'Azelf', rarity:'epic', odds:2000, sym:'💫', type:'psychic', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/azelf.gif', desc:'The being of willpower.' },
+{ id:278, name:'Phione', rarity:'epic', odds:2200, sym:'💧', type:'water', c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/phione.gif', desc:'It drifts in warm seas.' },
+{ id:279, name:'Shaymin', rarity:'epic', odds:2500, sym:'🌸', type:'grass', c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/shaymin.gif', desc:'It blooms in gratitude fields.' },
+{ id:280, name:'Zoroark', rarity:'epic', odds:2500, sym:'🦊', type:'dark', c:['#616161','#424242','#212121'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/zoroark.gif', desc:'It protects its lair with illusions.' },
+// ===== GEN 5-7 POKÉMON (IDs 281-290) - LEGENDARY =====
+{ id:281, name:'Cobalion', rarity:'legendary', odds:30000, sym:'⚔', type:'steel', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/cobalion.gif', desc:'It fights to protect people.' },
+{ id:282, name:'Terrakion', rarity:'legendary', odds:35000, sym:'🪨', type:'rock', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/terrakion.gif', desc:'It broke mountains to save Pokémon.' },
+{ id:283, name:'Virizion', rarity:'legendary', odds:40000, sym:'🍃', type:'grass', c:['#81c784','#388e3c','#1b5e20'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/virizion.gif', desc:'It moves like the wind.' },
+{ id:284, name:'Tapu Koko', rarity:'legendary', odds:45000, sym:'⚡', type:'electric', c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/tapu-koko.gif', desc:'The guardian of Melemele.' },
+{ id:285, name:'Tapu Lele', rarity:'legendary', odds:50000, sym:'🦋', type:'psychic', c:['#f48fb1','#c2185b','#880e4f'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/tapu-lele.gif', desc:'The guardian of Akala.' },
+{ id:286, name:'Tapu Bulu', rarity:'legendary', odds:55000, sym:'🐂', type:'grass', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/tapu-bulu.gif', desc:'The guardian of Ula-ula.'},
+{ id:287, name:'Tapu Fini', rarity:'legendary', odds:60000, sym:'🐚', type:'water', c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/tapu-fini.gif', desc:'The guardian of Poni.' },
+{ id:288, name:'Solgaleo', rarity:'legendary', odds:70000, sym:'🦁', type:'psychic', c:['#ffffff','#e0e0e0','#9e9e9e'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/solgaleo.gif', desc:'The sun Pokémon.' },
+{ id:289, name:'Lunala', rarity:'legendary', odds:75000, sym:'🦇', type:'psychic', c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/lunala.gif', desc:'The moon Pokémon.' },
+{ id:290, name:'Necrozma', rarity:'legendary', odds:80000, sym:'💎', type:'psychic', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/necrozma.gif', desc:'It steals light from others.' },
+// ===== GEN 7-9 POKÉMON (IDs 291-296) - MYTHICAL =====
+{ id:291, name:'Marshadow', rarity:'mythical', odds:300000, sym:'👻', type:'fighting', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/marshadow.gif', desc:'It hides in shadows.' },
+{ id:292, name:'Zeraora', rarity:'mythical', odds:350000, sym:'⚡', type:'electric', c:['#fff176','#f9a825','#f57f17'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/zeraora.gif', desc:'It closes in on prey at lightning speed.' },
+{ id:293, name:'Meltan', rarity:'mythical', odds:400000, sym:'🔩', type:'steel', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/meltan.gif', desc:'It melts and absorbs metal.' },
+{ id:294, name:'Melmetal', rarity:'mythical', odds:500000, sym:'⚙', type:'steel', c:['#8d6e63','#5d4037','#3e2723'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/melmetal.gif', desc:'Its body is rustproof.' },
+{ id:295, name:'Zarude', rarity:'mythical', odds:600000, sym:'🐒', type:'dark', c:['#424242','#212121','#000000'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/zarude.gif', desc:'It raises young with vines.' },
+{ id:296, name:'Pecharunt', rarity:'mythical', odds:700000, sym:'🍡', type:'poison', c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/pecharunt.gif', desc:'It binds others with mochi.' },
+// ===== GEN 9 POKÉMON (IDs 297-299) - DIVINE =====
+{ id:297, name:'Koraidon', rarity:'divine', odds:3000000, sym:'🦖', type:'fighting', c:['#ef5350','#c62828','#b71c1c'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/koraidon.gif', desc:'The apex of ancient times.' },
+{ id:298, name:'Miraidon', rarity:'divine', odds:3000000, sym:'🤖', type:'electric', c:['#64b5f6','#1976d2','#0d47a1'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/miraidon.gif', desc:'The apex of the future.' },
+{ id:299, name:'Terapagos', rarity:'divine', odds:5000000, sym:'🐢', type:'normal', c:['#81d4fa','#29b6f6','#0277bd'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/terapagos.gif', desc:'The treasure of the land.' },
+// ===== CELESTIAL (ID 300) =====
+{ id:300, name:'Astral', rarity:'celestial', odds:10000000, sym:'🌌', type:'psychic', c:['#b39ddb','#5e35b1','#311b92'], img:'https://img.pokemondb.net/sprites/black-white/anim/normal/deoxys.gif', desc:'A cosmic being born from a meteor. It holds the secrets of the universe within its crystalline form.' },
 ];
 // Money rewards by rarity tier
 const MONEY_REWARDS = {
@@ -1959,7 +2068,7 @@ const ACHIEVEMENTS = [
 { id:'celestial',name:'Celestial Catch',        desc:'Roll a Celestial Pokémon',          icon:'🌠', img:'https://img.pokemondb.net/sprites/black-white/normal/arceus.png', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=7;} },
 { id:'transcendent',name:'The Blinding One',    desc:'Roll Ultra Necrozma',               icon:'🌟', img:'https://media.tenor.com/2Y3aRkUEeLgAAAAj/ultra-necrozma-sprite-pokemon.gif', check:s=>{const b=AURAS.find(a=>a.id===s.bestAuraId);return b&&RARITIES[b.rarity].order>=8;} },
 { id:'lucky',    name:'Lucky Egg',              desc:'Luck index above 1.2x',             icon:'🥚', img:'https://img.pokemondb.net/sprites/black-white/normal/chansey.png', check:s=>calcLuck(s)>=1.2 },
-{ id:'complete', name:'Pokédex Complete',       desc:'Discover all 200 Pokémon',          icon:'🏆', img:'https://img.pokemondb.net/sprites/black-white/normal/victini.png', check:s=>s.discovered.size>=200 },
+{ id:'complete', name:'Pokédex Complete',       desc:'Discover all 300 Pokémon',          icon:'🏆', img:'https://img.pokemondb.net/sprites/black-white/normal/victini.png', check:s=>s.discovered.size>=300 },
 ];
 
 // ---------- STATE ----------
@@ -2707,7 +2816,7 @@ if(discovered){
 }
   });
 
-  $('#invCount').textContent = `${state.discovered.size}/200`;
+  $('#invCount').textContent = `${state.discovered.size}/300`;
 }
 
 function openAuraModal(aura){
@@ -2897,8 +3006,8 @@ function calcLuck(s){
 
 function renderStats(){
   $('#stTotalRolls').textContent = state.totalRolls.toLocaleString();
-  $('#stDiscovered').textContent = `${state.discovered.size}/200`;
-  const pct = (state.discovered.size/200*100).toFixed(1);
+  $('#stDiscovered').textContent = `${state.discovered.size}/300`;
+  const pct = (state.discovered.size/300*100).toFixed(1);
   $('#stPct').textContent = `${pct}% complete`;
 
   if(state.bestAuraId){
@@ -2924,7 +3033,7 @@ function renderStats(){
   $('#stLuck').style.color = luck>=1.1 ? 'var(--success)' : luck<0.9 ? 'var(--danger)' : 'var(--text)';
 
   $('#progFill').style.width = pct+'%';
-  $('#progLabel').textContent = `${state.discovered.size} / 200 auras`;
+  $('#progLabel').textContent = `${state.discovered.size} / 300 auras`;
   $('#progPct').textContent = pct+'%';
 
   renderAchievements();
